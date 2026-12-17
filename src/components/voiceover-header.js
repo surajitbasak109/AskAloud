@@ -1,4 +1,5 @@
 import { sharedReset, emitComponentEvent } from './shared.js';
+import './voiceover-logo.js';
 
 /** App title, document metadata, and the load-example action. */
 class VoiceoverHeader extends HTMLElement {
@@ -8,21 +9,23 @@ class VoiceoverHeader extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${sharedReset}
-        header { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-bottom: 1px solid #e2e8f0; }
-        .inner { width: 100%; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-        h1 { font: 700 1.25rem system-ui, sans-serif; color: #4338ca; margin: 0; }
+        header { background: #fffdf5; box-shadow: 0 4px 0 rgba(38,52,75,.18); border-bottom: 2px solid #26344b; }
+        .inner { width: 100%; max-width: 1600px; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+        @media (min-width: 1024px) and (max-width: 1199px) { .inner { width: 980px; } }
+        h1 { display: inline-flex; align-items: center; gap: .55rem; font: 700 1.15rem system-ui, sans-serif; color: #4338ca; margin: 0; white-space: nowrap; }
         .meta { display: none; flex-direction: column; font: .875rem system-ui, sans-serif; color: #475569; }
         .meta.show { display: flex; }
         .title { font-weight: 600; color: #1e293b; font-size: 1rem; }
         .actions { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
-        .actions ::slotted(.questions-link) { color: #4338ca; font: 600 .875rem system-ui, sans-serif; text-decoration: none; padding: .5rem .25rem; }
-        .actions ::slotted(.questions-link:hover) { color: #312e81; text-decoration: underline; }
-        .sample { background: #e2e8f0; color: #334155; font: 500 .875rem system-ui, sans-serif; padding: .5rem 1rem; border-radius: .5rem; border: 0; }
-        .sample:hover { background: #cbd5e1; }
+        .actions ::slotted(.questions-link) { color: #26344b; font: 700 .875rem system-ui, sans-serif; text-decoration: none; padding: .45rem .65rem; border: 2px solid #26344b; border-radius: .5rem; background: #fff; box-shadow: 2px 2px 0 #26344b; }
+        .actions ::slotted(.questions-link:hover) { background: #fff1bd; }
+        .sample { background: #fff; color: #26344b; font: 700 .82rem system-ui, sans-serif; padding: .45rem .75rem; border-radius: .5rem; border: 2px solid #26344b; box-shadow: 2px 2px 0 #26344b; }
+        .sample:hover { background: #dff1ff; }
+        .sample:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 #26344b; }
       </style>
       <header>
         <div class="inner">
-          <h1>Voiceover Reader</h1>
+          <h1><voiceover-logo></voiceover-logo><span>Voiceover Reader</span></h1>
           <div class="meta">
             <span class="title"></span>
             <span class="author"></span>

@@ -31,6 +31,7 @@ const playbackController = new PlaybackController();
 const headerEl = document.querySelector('voiceover-header');
 const welcomeEl = document.querySelector('voiceover-welcome');
 const readerEl = document.querySelector('voiceover-reader');
+const footerEl = document.querySelector('voiceover-footer');
 const markdownUploadEl = document.querySelector('markdown-upload');
 const questionLibraryEl = document.querySelector('question-library');
 const backupControlsEl = questionLibraryEl.shadowRoot.querySelector('conversation-backups');
@@ -88,6 +89,7 @@ function showFrame(index) {
     recordings
   );
   readerEl.setProgress((index + 1) + ' / ' + conversation.length);
+  footerEl.setNavigation(index, conversation.length);
 }
 
 function loadDocument(metadata, questionsAndAnswers, savedDocument = null, savedRecordings = []) {
@@ -109,6 +111,7 @@ function loadDocument(metadata, questionsAndAnswers, savedDocument = null, saved
 
 function showWelcome() {
   stopPlayback();
+  footerEl.setNavigation(-1, 0);
   readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = false;
@@ -118,6 +121,7 @@ function showWelcome() {
 
 async function showQuestionLibrary() {
   stopPlayback();
+  footerEl.setNavigation(-1, 0);
   readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
@@ -141,6 +145,7 @@ async function showQuestionLibrary() {
 
 async function showSavedDocument(id) {
   stopPlayback();
+  footerEl.setNavigation(-1, 0);
   readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
@@ -347,6 +352,8 @@ function bindEvents() {
   });
 
   readerEl.addEventListener('previous', () => navigateBy(-1));
+  footerEl.addEventListener('next', () => navigateBy(1));
+  footerEl.addEventListener('previous', () => navigateBy(-1));
 
   readerEl.addEventListener('play', () => {
     if (playing) return;

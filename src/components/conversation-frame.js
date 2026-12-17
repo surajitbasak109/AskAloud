@@ -1,4 +1,4 @@
-import { sharedReset, emitComponentEvent } from './shared.js';
+import { sharedReset } from './shared.js';
 import highlightStyles from 'highlight.js/styles/github-dark.css?inline';
 import './recording-control.js';
 
@@ -30,39 +30,32 @@ class ConversationFrame extends HTMLElement {
         ${sharedReset}
         ${highlightStyles}
         :host { display: flex; min-height: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
-        .layout { flex: 1; height: 100%; display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(7rem, .32fr) minmax(0, .68fr); gap: .6rem; min-height: 0; overflow: hidden; }
-        .layout > div:first-child { min-height: 0; overflow: hidden; }
+        .layout { flex: 1; height: 100%; display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(7rem, .32fr) minmax(0, .68fr); gap: .6rem; min-height: 0; overflow: hidden; padding: .35rem .4rem .45rem; }
+        .layout > div:first-child { min-height: 0; overflow: visible; }
         @media (min-width: 768px) { .layout { grid-template-columns: 2fr 3fr; grid-template-rows: minmax(0, 1fr); gap: .75rem; } }
-        .question-card { background: #dbeafe; border: 1px solid #bfdbfe; border-radius: .85rem; padding: 1rem; height: 100%; overflow-y: auto; }
-        .answer-column { display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: hidden; }
-        .answer-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: .85rem; padding: 1rem; flex: 1; min-height: 0; overflow-y: auto; }
-        .question-number, .answer-number { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
-        .question-number { color: #2563eb; }
-        .answer-number { color: #16a34a; }
+        .question-card { background: linear-gradient(145deg, #eff8ff 0%, #dff1ff 100%); border: 2px solid #26344b; border-left: 7px solid #4f46e5; border-radius: 1.15rem .7rem 1.15rem .7rem; box-shadow: 5px 5px 0 rgba(38, 52, 75, .28); padding: 1rem; height: 100%; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow .16s ease; }
+        .question-card:hover { box-shadow: 7px 7px 0 rgba(38, 52, 75, .3); }
+        .answer-column { display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: visible; }
+        .answer-card { background: linear-gradient(145deg, #fffbea 0%, #fff1bd 100%); border: 2px solid #26344b; border-left: 7px solid #f97316; border-radius: .7rem 1.15rem .7rem 1.15rem; box-shadow: 5px 5px 0 rgba(38, 52, 75, .28); padding: 1rem; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow .16s ease; }
+        .answer-card:hover { box-shadow: 7px 7px 0 rgba(38, 52, 75, .3); }
+        .question-content, .answer-content { flex: 1; min-height: 0; overflow-y: auto; padding-right: .2rem; }
+        .question-card > recording-control, .answer-card > recording-control { flex: none; padding-top: .55rem; margin-top: .4rem; border-top: 2px solid #26344b; }
+        .question-number, .answer-number { display: inline-flex; align-items: center; width: fit-content; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .65rem; padding: .25rem .55rem; border: 2px solid #26344b; border-radius: .55rem .55rem .55rem .15rem; box-shadow: 2px 2px 0 #26344b; }
+        .question-number { color: #26344b; background: #a9d9ff; }
+        .answer-number { color: #26344b; background: #ffd66e; border-radius: .55rem .55rem .15rem .55rem; }
         .question-text, .answer-text { font-size: 1rem; line-height: 1.625; }
         ${markdownStyles}
-        .navigation { display: flex; flex: none; gap: .6rem; margin-top: .5rem; }
-        .navigation button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: #4f46e5; color: #fff; font-weight: 600; padding: .6rem .75rem; border-radius: .65rem; border: 0; }
-        .navigation button[hidden] { display: none; }
-        .navigation button:hover { background: #4338ca; }
-        .navigation .previous { background: #f97316; color: #fff; }
-        .navigation .previous:hover { background: #ea580c; }
-        .navigation svg { width: 1rem; height: 1rem; flex: none; }
       </style>
       <div class="layout">
-        <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div><recording-control class="question-recording"></recording-control></div></div>
+        <div><div class="question-card">
+          <div class="question-content"><div class="question-number">Question 1</div><div class="question-text"></div></div>
+          <recording-control class="question-recording"></recording-control>
+        </div></div>
         <div class="answer-column">
-          <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div><recording-control class="answer-recording"></recording-control></div>
-          <nav class="navigation" aria-label="Question navigation">
-            <button type="button" class="previous">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-              <span>Previous Question</span>
-            </button>
-            <button type="button" class="next">
-              <span>Next Question</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-            </button>
-          </nav>
+          <div class="answer-card">
+            <div class="answer-content"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
+            <recording-control class="answer-recording"></recording-control>
+          </div>
         </div>
       </div>
     `;
@@ -73,16 +66,9 @@ class ConversationFrame extends HTMLElement {
     this._answerCard = this.shadowRoot.querySelector('.answer-card');
     this._questionRecording = this.shadowRoot.querySelector('.question-recording');
     this._answerRecording = this.shadowRoot.querySelector('.answer-recording');
-    this._previousButton = this.shadowRoot.querySelector('.previous');
-    this._nextButton = this.shadowRoot.querySelector('.next');
     this._currentIndex = 0;
     this._documentId = null;
     this._recordings = [];
-  }
-
-  connectedCallback() {
-    this._previousButton.addEventListener('click', () => emitComponentEvent(this, 'previous'));
-    this._nextButton.addEventListener('click', () => emitComponentEvent(this, 'next'));
   }
 
   showFrame(index, total, questionHtml, answerHtml, documentId = null, recordings = []) {
@@ -94,8 +80,6 @@ class ConversationFrame extends HTMLElement {
     this._questionText.innerHTML = questionHtml;
     this._answerText.innerHTML = answerHtml;
     this._answerCard.scrollTop = 0;
-    this._previousButton.hidden = index === 0;
-    this._nextButton.hidden = index === total - 1;
     this.updateRecordingControls();
   }
 

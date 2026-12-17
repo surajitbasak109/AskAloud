@@ -8,9 +8,10 @@ class RecordingControl extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${sharedReset}
-        .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
-        .upload { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .5rem; padding: .4rem .65rem; background: #fff; color: #334155; font: 600 .75rem system-ui, sans-serif; cursor: pointer; }
-        .upload:hover { background: #f8fafc; }
+        .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 0; }
+        .upload { display: inline-flex; align-items: center; gap: .4rem; border: 2px solid #26344b; border-radius: .5rem; box-shadow: 2px 2px 0 #26344b; padding: .35rem .6rem; background: #fff; color: #26344b; font: 700 .75rem system-ui, sans-serif; cursor: pointer; }
+        .upload:hover { background: #fff1bd; }
+        .upload:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 #26344b; }
         input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
         input:focus-visible + span { outline: 2px solid #4f46e5; outline-offset: 3px; }
         .filename { color: #64748b; font: .75rem system-ui, sans-serif; overflow-wrap: anywhere; }
@@ -18,8 +19,8 @@ class RecordingControl extends HTMLElement {
         audio[hidden] { display: none; }
         .preview-status { flex-basis: 100%; margin: 0; color: #be123c; font: .75rem system-ui, sans-serif; }
         .preview-status[hidden] { display: none; }
-        .remove { border: 0; padding: .35rem .5rem; background: transparent; color: #be123c; font: 600 .75rem system-ui, sans-serif; cursor: pointer; }
-        .remove:hover { color: #9f1239; text-decoration: underline; }
+        .remove { border: 2px solid #be123c; border-radius: .45rem; padding: .25rem .5rem; background: #fff1f2; color: #9f1239; font: 700 .72rem system-ui, sans-serif; cursor: pointer; }
+        .remove:hover { background: #ffe4e6; }
         button:disabled { cursor: wait; opacity: .65; }
       </style>
       <div class="controls">

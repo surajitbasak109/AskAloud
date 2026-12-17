@@ -16,15 +16,26 @@ body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #f8fafc;
+  background-color: #fffdf5;
+  background-image: radial-gradient(rgba(49, 61, 83, .09) 1px, transparent 1.2px);
+  background-size: 18px 18px;
   color: #111827;
 }
 
 .app-main {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
   min-height: 0;
   overflow: hidden;
   padding-top: .5rem;
   padding-bottom: .5rem;
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app-main {
+    width: 980px;
+  }
 }
 
 button {
@@ -34,7 +45,8 @@ button {
 /* Custom Elements are inline by default — make them block-level hosts. */
 voiceover-header,
 voiceover-welcome,
-voiceover-reader {
+voiceover-reader,
+voiceover-footer {
   display: block;
   width: 100%;
 }
@@ -45,6 +57,10 @@ voiceover-reader {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+}
+
+voiceover-footer {
+  flex: none;
 }
 
 voiceover-welcome,

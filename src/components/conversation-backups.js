@@ -10,12 +10,12 @@ class ConversationBackups extends HTMLElement {
         ${sharedReset}
         :host { font: .9rem system-ui, sans-serif; }
         .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 1rem; }
-        button { border: 0; border-radius: .5rem; padding: .55rem .85rem; font-weight: 600; }
-        .import { background: #e0e7ff; color: #3730a3; }
+        button { border: 2px solid #26344b; border-radius: .5rem; padding: .45rem .75rem; font-weight: 700; box-shadow: 2px 2px 0 #26344b; }
+        .import { background: #c7e6ff; color: #26344b; }
         .confirm { background: #4f46e5; color: #fff; }
-        .cancel { background: #f1f5f9; color: #475569; }
+        .cancel { background: #fff; color: #475569; }
         .message { margin: 0; color: #64748b; font-size: .85rem; }
-        .preview { border: 1px solid #c7d2fe; background: #f8faff; border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
+        .preview { border: 2px solid #26344b; background: #fff8db; box-shadow: 4px 4px 0 rgba(38,52,75,.22); border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
         .preview[hidden] { display: none; }
         h3 { margin: 0 0 .4rem; font-size: 1rem; }
         p { margin: 0 0 .75rem; color: #475569; }

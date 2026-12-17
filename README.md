@@ -112,12 +112,14 @@ src/
     markdown-upload.js       File picker UI; emits the selected File
     question-library.js      Saved-question listing UI; emits open/delete/export events
     conversation-backups.js  Backup import and restore UI
+    voiceover-logo.js        Shared SVG application mark
+    voiceover-footer.js      Practice guidance and fixed question navigation
     recording-control.js     WAV upload, preview, replace, and remove UI
     bulk-recording-import.js Multi-file matching and mapping review UI
     voiceover-header.js      App header, metadata, Questions link slot, sample action
     welcome-screen.js        Introductory UI
     playback-controls.js     Playback, speed, voice, and progress controls
-    conversation-frame.js    Current question/answer and navigation buttons
+    conversation-frame.js    Current question/answer and recording controls
     voiceover-reader.js      Composes controls and conversation frame
     shared.js                Shared component reset styles and event helper
 vite.config.js               Vite root, static build settings, and Tailwind plugin

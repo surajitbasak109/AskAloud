@@ -8,22 +8,24 @@ class BulkRecordingImport extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${sharedReset}
-        :host { display: block; font-family: system-ui, sans-serif; }
+        :host { display: inline-block; width: auto; font-family: system-ui, sans-serif; }
         :host([hidden]) { display: none; }
         :host { flex: none; }
-        .toolbar { display: flex; justify-content: flex-end; margin: 0 0 .4rem; }
-        .open { border: 1px solid #c7d2fe; border-radius: .45rem; padding: .4rem .7rem; background: #eef2ff; color: #4338ca; font: 600 .75rem system-ui, sans-serif; }
-        .open:hover { background: #e0e7ff; }
+        .toolbar { display: flex; justify-content: flex-start; margin: 0; }
+        .open { min-height: 2.1rem; border: 2px solid #26344b; border-radius: .5rem; box-shadow: 2px 2px 0 #26344b; padding: .3rem .6rem; background: #c7e6ff; color: #26344b; font: 700 .75rem system-ui, sans-serif; white-space: nowrap; }
+        .open:hover { background: #a9d9ff; }
         .open:disabled { cursor: not-allowed; opacity: .55; }
+        .open:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+        @media (pointer: coarse) { .open { min-height: 2.75rem; } }
         .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-        dialog { width: min(54rem, calc(100vw - 2rem)); max-height: min(85vh, 52rem); padding: 0; border: 0; border-radius: 1rem; box-shadow: 0 1rem 3rem rgba(15,23,42,.3); color: #1e293b; }
+        dialog { width: min(54rem, calc(100vw - 2rem)); max-height: min(85vh, 52rem); padding: 0; border: 3px solid #26344b; border-radius: 1rem; box-shadow: 8px 8px 0 rgba(15,23,42,.35); color: #1e293b; }
         dialog::backdrop { background: rgba(15,23,42,.55); }
         .dialog-content { display: flex; flex-direction: column; max-height: min(85vh, 52rem); padding: 1.5rem; }
         h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
         .instructions { margin: 0 0 1rem; color: #64748b; font-size: .875rem; line-height: 1.5; }
         .summary { margin: 0 0 .75rem; color: #334155; font-size: .875rem; }
         .review-list { display: grid; gap: .5rem; overflow: auto; padding: .1rem .15rem .5rem 0; }
-        .file-row { display: grid; grid-template-columns: minmax(10rem, 1fr) 9rem 7rem; align-items: center; gap: .6rem; padding: .65rem; border: 1px solid #e2e8f0; border-radius: .6rem; }
+        .file-row { display: grid; grid-template-columns: minmax(10rem, 1fr) 9rem 7rem; align-items: center; gap: .6rem; padding: .65rem; border: 2px solid #26344b; border-radius: .6rem; background: #fff; box-shadow: 2px 2px 0 rgba(38,52,75,.18); }
         .file-name { overflow-wrap: anywhere; font-size: .8rem; }
         .map-field { display: grid; gap: .2rem; color: #64748b; font: 600 .7rem system-ui, sans-serif; }
         select, input[type="number"] { width: 100%; min-width: 0; border: 1px solid #cbd5e1; border-radius: .4rem; padding: .4rem; background: #fff; color: #1e293b; font: .8rem system-ui, sans-serif; }

@@ -13,11 +13,13 @@ class VoiceoverReader extends HTMLElement {
         ${sharedReset}
         :host { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; font-family: system-ui, sans-serif; }
         :host([hidden]) { display: none; }
-        playback-controls, bulk-recording-import { display: block; flex: none; width: 100%; }
+        playback-controls { display: block; flex: none; width: 100%; }
+        bulk-recording-import { display: inline-block; flex: none; width: auto; }
         conversation-frame { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
       </style>
-      <playback-controls></playback-controls>
-      <bulk-recording-import></bulk-recording-import>
+      <playback-controls>
+        <bulk-recording-import slot="actions"></bulk-recording-import>
+      </playback-controls>
       <conversation-frame></conversation-frame>
     `;
     this._controls = this.shadowRoot.querySelector('playback-controls');

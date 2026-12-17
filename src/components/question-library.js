@@ -10,17 +10,17 @@ class QuestionLibrary extends HTMLElement {
         ${sharedReset}
         :host { font-family: system-ui, sans-serif; }
         :host([hidden]) { display: none; }
-        section { background: #fff; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 1.5rem; }
+        section { background: #fffdf5; border: 2px solid #26344b; border-radius: 1rem; box-shadow: 6px 6px 0 rgba(38,52,75,.24); padding: 1.5rem; }
         h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: #1e293b; }
         .intro { margin: 0 0 1.25rem; color: #64748b; font-size: .9rem; }
         .storage-status { margin: 0 0 1rem; color: #64748b; font-size: .8rem; }
         .message { padding: 1rem; color: #64748b; background: #f8fafc; border-radius: .75rem; }
         .list { display: grid; gap: .75rem; }
-        article { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: .75rem; }
+        article { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem; border: 2px solid #26344b; border-radius: .75rem; background: #fff; box-shadow: 3px 3px 0 rgba(38,52,75,.2); }
         .details { flex: 1; min-width: 12rem; }
         .title { margin: 0 0 .25rem; color: #1e293b; font-weight: 600; overflow-wrap: anywhere; }
         .summary { margin: 0; color: #64748b; font-size: .85rem; }
-        button { border: 0; border-radius: .5rem; padding: .55rem .9rem; font-weight: 600; }
+        button { border: 2px solid #26344b; border-radius: .5rem; padding: .45rem .75rem; font-weight: 700; box-shadow: 2px 2px 0 #26344b; }
         .open { background: #4f46e5; color: white; }
         .open:hover { background: #4338ca; }
         .delete { background: #f1f5f9; color: #475569; }
