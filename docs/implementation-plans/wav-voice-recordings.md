@@ -110,7 +110,7 @@ Uncompressed WAV files can use substantial space. As a rough reference, one minu
 
 **Feature:** Make the mixed audio and speech workflow dependable and understandable.
 
-**Progress:** Automated storage migration, WAV replacement/deletion, persistence-status, backup validation/restore, and mixed-playback sequence checks are in place. README guidance has been updated. Real-browser storage behavior, audio playback on supported devices, and Audacity-generated WAV compatibility still need a manual release pass.
+**Progress:** Automated storage migration, WAV replacement/deletion, persistence-status, backup validation/restore, and mixed-playback sequence checks are in place. A Chromium 160 browser pass covered desktop and mobile layouts, upload/reload, WAV playback, bulk matching, and backup export/restore with both duplicate choices; no console errors occurred. Chromium decoded and played a generated 44.1 kHz, 16-bit PCM WAV. The real-browser storage estimate displayed and a denied persistent-storage request did not block saving. Actual Audacity exports and other supported browsers still need a manual release pass.
 
 ### Tasks
 

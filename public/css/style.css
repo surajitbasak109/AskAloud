@@ -5,6 +5,11 @@
    own <style> inside their Shadow DOM, so Tailwind classes are no longer
    needed inside components. Markdown styles live in
    src/components/conversation-frame.js for the same reason. */
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
