@@ -4,6 +4,8 @@ Voiceover Reader is a browser app for reading Markdown question-and-answer conve
 
 The app runs in the browser. Uploaded documents are stored in that browser's IndexedDB database; they are not sent to a server or synced to another device.
 
+Saved conversations can also have an optional WAV recording attached to each question and answer. Recordings can be previewed, replaced, or removed independently. Sequential playback still uses browser text-to-speech; using attached recordings during playback is a planned next milestone.
+
 ## A few stories about using the app
 
 ### A learner uploads a study guide
@@ -94,6 +96,7 @@ src/
     index.js                 Registers the custom elements used by the app
     markdown-upload.js       File picker UI; emits the selected File
     question-library.js      Saved-question listing UI; emits open/delete events
+    recording-control.js     WAV upload, preview, replace, and remove UI
     voiceover-header.js      App header, metadata, Questions link slot, sample action
     welcome-screen.js        Introductory UI
     playback-controls.js     Playback, speed, voice, and progress controls

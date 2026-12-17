@@ -38,8 +38,16 @@ class VoiceoverReader extends HTMLElement {
     this._controls.setPlaying(isPlaying);
   }
 
-  showFrame(index, total, questionHtml, answerHtml) {
-    this._frame.showFrame(index, total, questionHtml, answerHtml);
+  showFrame(index, total, questionHtml, answerHtml, documentId = null, recordings = []) {
+    this._frame.showFrame(index, total, questionHtml, answerHtml, documentId, recordings);
+  }
+
+  setRecordings(documentId, recordings) {
+    this._frame.setRecordings(documentId, recordings);
+  }
+
+  setRecordingSaving(questionIndex, role, isSaving) {
+    this._frame.setRecordingSaving(questionIndex, role, isSaving);
   }
 }
 

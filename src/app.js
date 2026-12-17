@@ -3,11 +3,14 @@ import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
 import {
   deleteDocument,
+  deleteRecording,
   getDocument,
   getStorageStatus,
   listDocuments,
+  listRecordings,
   requestPersistentStorage,
   saveDocument,
+  saveRecording,
 } from './storage/document-store.js';
 import { getCurrentRoute, navigateToReader, navigateToSample, watchRouteChanges } from './router.js';
 
@@ -17,6 +20,8 @@ let conversation = [];
 let currentIndex = 0;
 let playing = false;
 let speechRate = 1;
+let activeDocumentId = null;
+let recordings = [];
 
 // The application communicates through each component's public API.
 const headerEl = document.querySelector('voiceover-header');
@@ -73,14 +78,18 @@ function showFrame(index) {
     index,
     conversation.length,
     renderMarkdown(conversation[index].q),
-    renderMarkdown(conversation[index].a || '(No answer provided.)')
+    renderMarkdown(conversation[index].a || '(No answer provided.)'),
+    activeDocumentId,
+    recordings
   );
   readerEl.setProgress((index + 1) + ' / ' + conversation.length);
 }
 
-function loadDocument(metadata, questionsAndAnswers) {
+function loadDocument(metadata, questionsAndAnswers, savedDocument = null, savedRecordings = []) {
   conversation = questionsAndAnswers;
   currentIndex = 0;
+  activeDocumentId = savedDocument?.id || null;
+  recordings = savedRecordings;
   playing = false;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   headerEl.setMeta(metadata);
@@ -93,6 +102,7 @@ function loadDocument(metadata, questionsAndAnswers) {
 
 function showWelcome() {
   stopPlayback();
+  readerEl.setRecordings(null, []);
   headerEl.setMeta({});
   welcomeEl.hidden = false;
   questionLibraryEl.hidden = true;
@@ -101,6 +111,7 @@ function showWelcome() {
 
 async function showQuestionLibrary() {
   stopPlayback();
+  readerEl.setRecordings(null, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
   questionLibraryEl.hidden = false;
@@ -123,13 +134,17 @@ async function showQuestionLibrary() {
 
 async function showSavedDocument(id) {
   stopPlayback();
+  readerEl.setRecordings(null, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
   questionLibraryEl.hidden = true;
   readerEl.hidden = true;
 
   try {
-    const document = await getDocument(id);
+    const [document, savedRecordings] = await Promise.all([
+      getDocument(id),
+      listRecordings(id),
+    ]);
     const currentRoute = getCurrentRoute();
     if (currentRoute.name !== 'reader' || currentRoute.id !== id) return;
     if (!document) {
@@ -139,7 +154,7 @@ async function showSavedDocument(id) {
     }
 
     const { metadata, pairs } = parseConversationMarkdown(document.markdown);
-    loadDocument(metadata, pairs);
+    loadDocument(metadata, pairs, document, savedRecordings);
   } catch (error) {
     const currentRoute = getCurrentRoute();
     if (currentRoute.name !== 'reader' || currentRoute.id !== id) return;
@@ -183,6 +198,41 @@ async function handleFileSelected(file) {
     navigateToReader(savedDocument.id);
   } catch (error) {
     alert(`Could not save this Markdown file in this browser. ${error.message}`);
+  }
+}
+
+async function refreshRecordings(documentId) {
+  const updatedRecordings = await listRecordings(documentId);
+  if (activeDocumentId !== documentId) return;
+
+  recordings = updatedRecordings;
+  readerEl.setRecordings(documentId, recordings);
+}
+
+async function handleRecordingSelected({ detail }) {
+  const { documentId, questionIndex, role, file } = detail;
+  if (!documentId || documentId !== activeDocumentId) return;
+
+  readerEl.setRecordingSaving(questionIndex, role, true);
+  try {
+    await saveRecording({ documentId, questionIndex, role, file });
+    await refreshRecordings(documentId);
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    readerEl.setRecordingSaving(questionIndex, role, false);
+  }
+}
+
+async function handleRecordingRemoved({ detail }) {
+  const { documentId, questionIndex, role } = detail;
+  if (!documentId || documentId !== activeDocumentId) return;
+
+  try {
+    await deleteRecording(documentId, questionIndex, role);
+    await refreshRecordings(documentId);
+  } catch (error) {
+    alert(error.message);
   }
 }
 
@@ -266,6 +316,9 @@ function bindEvents() {
   readerEl.addEventListener('rate-change', (e) => {
     speechRate = e.detail.rate;
   });
+
+  readerEl.addEventListener('recording-selected', handleRecordingSelected);
+  readerEl.addEventListener('recording-remove', handleRecordingRemoved);
 
   markdownUploadEl.addEventListener('file-selected', (event) => {
     handleFileSelected(event.detail.file);

@@ -1,4 +1,5 @@
 import { sharedReset, emitComponentEvent } from './shared.js';
+import './recording-control.js';
 
 const markdownStyles = `
   .question-text ul, .answer-text ul { list-style: disc; padding-left: 1.5rem; margin: .5rem 0; }
@@ -47,9 +48,9 @@ class ConversationFrame extends HTMLElement {
         .navigation svg { width: 1rem; height: 1rem; flex: none; }
       </style>
       <div class="layout">
-        <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div></div></div>
+        <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div><recording-control class="question-recording"></recording-control></div></div>
         <div class="answer-column">
-          <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
+          <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div><recording-control class="answer-recording"></recording-control></div>
           <nav class="navigation" aria-label="Question navigation">
             <button type="button" class="previous">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
@@ -68,8 +69,13 @@ class ConversationFrame extends HTMLElement {
     this._questionText = this.shadowRoot.querySelector('.question-text');
     this._answerText = this.shadowRoot.querySelector('.answer-text');
     this._answerCard = this.shadowRoot.querySelector('.answer-card');
+    this._questionRecording = this.shadowRoot.querySelector('.question-recording');
+    this._answerRecording = this.shadowRoot.querySelector('.answer-recording');
     this._previousButton = this.shadowRoot.querySelector('.previous');
     this._nextButton = this.shadowRoot.querySelector('.next');
+    this._currentIndex = 0;
+    this._documentId = null;
+    this._recordings = [];
   }
 
   connectedCallback() {
@@ -77,7 +83,10 @@ class ConversationFrame extends HTMLElement {
     this._nextButton.addEventListener('click', () => emitComponentEvent(this, 'next'));
   }
 
-  showFrame(index, total, questionHtml, answerHtml) {
+  showFrame(index, total, questionHtml, answerHtml, documentId = null, recordings = []) {
+    this._currentIndex = index;
+    this._documentId = documentId;
+    this._recordings = recordings;
     this._questionNumber.textContent = `Question ${index + 1}`;
     this._answerNumber.textContent = `Answer ${index + 1}`;
     this._questionText.innerHTML = questionHtml;
@@ -85,6 +94,33 @@ class ConversationFrame extends HTMLElement {
     this._answerCard.scrollTop = 0;
     this._previousButton.hidden = index === 0;
     this._nextButton.hidden = index === total - 1;
+    this.updateRecordingControls();
+  }
+
+  setRecordings(documentId, recordings = []) {
+    this._documentId = documentId;
+    this._recordings = recordings;
+    this.updateRecordingControls();
+  }
+
+  setRecordingSaving(questionIndex, role, isSaving) {
+    if (questionIndex !== this._currentIndex) return;
+    this.recordingControlFor(role).setSaving(isSaving);
+  }
+
+  updateRecordingControls() {
+    for (const role of ['question', 'answer']) {
+      const control = this.recordingControlFor(role);
+      const recording = this._recordings.find((item) => (
+        item.questionIndex === this._currentIndex && item.role === role
+      ));
+      control.setContext(this._documentId, this._currentIndex, role);
+      control.setRecording(recording || null);
+    }
+  }
+
+  recordingControlFor(role) {
+    return role === 'question' ? this._questionRecording : this._answerRecording;
   }
 }
 

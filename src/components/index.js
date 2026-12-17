@@ -4,5 +4,6 @@ import './question-library.js';
 import './voiceover-header.js';
 import './welcome-screen.js';
 import './playback-controls.js';
+import './recording-control.js';
 import './conversation-frame.js';
 import './voiceover-reader.js';
