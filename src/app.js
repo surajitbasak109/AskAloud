@@ -5,6 +5,7 @@ import {
   deleteDocument,
   deleteRecording,
   getDocument,
+  importDocumentBundle,
   getStorageStatus,
   listDocuments,
   listRecordings,
@@ -13,6 +14,7 @@ import {
   saveRecording,
   saveRecordings,
 } from './storage/document-store.js';
+import { createConversationArchive, downloadArchive, readConversationArchive } from './storage/conversation-archive.js';
 import { getCurrentRoute, navigateToReader, navigateToSample, watchRouteChanges } from './router.js';
 
 // ---------- Application state ----------
@@ -31,6 +33,7 @@ const welcomeEl = document.querySelector('voiceover-welcome');
 const readerEl = document.querySelector('voiceover-reader');
 const markdownUploadEl = document.querySelector('markdown-upload');
 const questionLibraryEl = document.querySelector('question-library');
+const backupControlsEl = questionLibraryEl.shadowRoot.querySelector('conversation-backups');
 
 // ---------- Example conversation ----------
 const SAMPLE_MD = `---
@@ -387,6 +390,65 @@ function bindEvents() {
       questionLibraryEl.setError(error.message);
     }
   });
+
+  questionLibraryEl.addEventListener('export-document', async (event) => {
+    try {
+      const [document, savedRecordings] = await Promise.all([
+        getDocument(event.detail.id),
+        listRecordings(event.detail.id),
+      ]);
+      if (!document) throw new Error('That saved conversation could not be found.');
+      const archive = await createConversationArchive(document, savedRecordings);
+      downloadArchive(archive, document.title);
+    } catch (error) {
+      backupControlsEl.setStatus(`Could not export this backup. ${error.message}`);
+    }
+  });
+
+  backupControlsEl.addEventListener('archive-selected', async ({ detail }) => {
+    backupControlsEl.clearPreview();
+    backupControlsEl.setStatus('Checking backup…');
+    try {
+      const bundle = await readConversationArchive(detail.file);
+      const duplicate = await getDocument(bundle.document.id);
+      backupControlsEl.showPreview(bundle, duplicate);
+    } catch (error) {
+      backupControlsEl.setStatus(error.message);
+    }
+  });
+
+  backupControlsEl.addEventListener('archive-restore', async ({ detail }) => {
+    const { bundle, mode } = detail;
+    if (!bundle) return;
+    backupControlsEl.setStatus('Restoring backup…');
+    try {
+      const existing = await getDocument(bundle.document.id);
+      const replaceDocumentId = mode === 'replace' && existing ? existing.id : null;
+      const document = {
+        ...bundle.document,
+        id: replaceDocumentId || createDocumentId(),
+        savedAt: new Date().toISOString(),
+      };
+      await importDocumentBundle({
+        document,
+        recordings: bundle.recordings.map((recording) => ({
+          ...recording,
+          savedAt: new Date().toISOString(),
+        })),
+        replaceDocumentId,
+      });
+      backupControlsEl.clearPreview();
+      backupControlsEl.setStatus(`Restored “${document.title}” with ${bundle.recordings.length} WAV recordings.`);
+      await showQuestionLibrary();
+    } catch (error) {
+      backupControlsEl.setStatus(`Could not restore this backup. ${error.message}`);
+    }
+  });
+}
+
+function createDocumentId() {
+  return globalThis.crypto?.randomUUID?.()
+    || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 // ---------- Startup ----------

@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "highlight.js": "^11.13.0",
+    "jszip": "^3.10.2",
     "marked": "^18.4.2",
     "marked-highlight": "^2.2.4"
   }

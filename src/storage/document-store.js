@@ -91,6 +91,35 @@ export async function saveRecordings(recordings) {
   return normalizedRecordings;
 }
 
+/** Save a restored document and all of its recordings in one atomic transaction. */
+export async function importDocumentBundle({ document, recordings, replaceDocumentId = null }) {
+  const database = await openDatabase();
+  const transaction = database.transaction([DOCUMENT_STORE, RECORDING_STORE], 'readwrite');
+  const documents = transaction.objectStore(DOCUMENT_STORE);
+  const recordingStore = transaction.objectStore(RECORDING_STORE);
+  const save = () => {
+    if (replaceDocumentId) documents.delete(replaceDocumentId);
+    documents.put(document);
+    for (const recording of recordings) {
+      recordingStore.put({ ...recording, documentId: document.id });
+    }
+  };
+
+  if (replaceDocumentId) {
+    const keysRequest = recordingStore.index(RECORDINGS_BY_DOCUMENT).getAllKeys(replaceDocumentId);
+    keysRequest.onsuccess = () => {
+      for (const key of keysRequest.result) recordingStore.delete(key);
+      save();
+    };
+    keysRequest.onerror = () => transaction.abort();
+  } else {
+    save();
+  }
+
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
+  return document;
+}
+
 function createRecordingRecord({ documentId, questionIndex, role, file }) {
   if (!documentId) throw new TypeError('A saved document is required for WAV recordings.');
   if (!Number.isInteger(questionIndex) || questionIndex < 0) {

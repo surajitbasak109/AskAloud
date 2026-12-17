@@ -25,10 +25,14 @@ class QuestionLibrary extends HTMLElement {
         .open:hover { background: #4338ca; }
         .delete { background: #f1f5f9; color: #475569; }
         .delete:hover { background: #e2e8f0; }
+        .export { background: #ffedd5; color: #9a3412; }
+        .export:hover { background: #fed7aa; }
       </style>
       <section aria-labelledby="saved-documents-title">
         <h2 id="saved-documents-title">Saved Questions</h2>
         <p class="intro">Your uploaded Markdown conversations are saved in this browser.</p>
+        <conversation-backups></conversation-backups>
+        <p class="intro">Exported ZIP backups contain the Markdown and WAV recordings. Store them on your device or personal cloud drive to keep a copy outside this browser.</p>
         <p class="storage-status" role="status"></p>
         <p class="message" role="status">Loading saved questions…</p>
         <div class="list"></div>
@@ -82,6 +86,7 @@ class QuestionLibrary extends HTMLElement {
     const title = window.document.createElement('h3');
     const summary = window.document.createElement('p');
     const openButton = window.document.createElement('button');
+    const exportButton = window.document.createElement('button');
     const deleteButton = window.document.createElement('button');
     const savedDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
       .format(new Date(document.savedAt));
@@ -97,6 +102,12 @@ class QuestionLibrary extends HTMLElement {
     openButton.addEventListener('click', () => {
       emitComponentEvent(this, 'open-document', { id: document.id });
     });
+    exportButton.type = 'button';
+    exportButton.className = 'export';
+    exportButton.textContent = 'Export backup';
+    exportButton.addEventListener('click', () => {
+      emitComponentEvent(this, 'export-document', { id: document.id });
+    });
     deleteButton.type = 'button';
     deleteButton.className = 'delete';
     deleteButton.textContent = 'Delete';
@@ -105,7 +116,7 @@ class QuestionLibrary extends HTMLElement {
     });
 
     details.append(title, summary);
-    row.append(details, openButton, deleteButton);
+    row.append(details, openButton, exportButton, deleteButton);
     return row;
   }
 }
