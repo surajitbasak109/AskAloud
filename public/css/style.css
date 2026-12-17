@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Minimal base styling — only for the light-DOM page shell.
+   Component internals (header / welcome / controls / frame) carry their
+   own <style> inside their Shadow DOM, so Tailwind classes are no longer
+   needed inside components. Markdown styles live in
+   src/components/conversation-frame.js for the same reason. */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f8fafc;
+  color: #111827;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Custom Elements are inline by default — make them block-level hosts. */
+voiceover-header,
+voiceover-welcome,
+voiceover-reader {
+  display: block;
+  width: 100%;
+}
+
+voiceover-reader {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* `hidden` must win over the display rules above. */
+[hidden] {
+  display: none !important;
+}
