@@ -49,6 +49,10 @@ class VoiceoverReader extends HTMLElement {
   setRecordingSaving(questionIndex, role, isSaving) {
     this._frame.setRecordingSaving(questionIndex, role, isSaving);
   }
+
+  stopRecordingPreviews() {
+    this._frame.stopRecordingPreviews();
+  }
 }
 
 customElements.define('voiceover-reader', VoiceoverReader);

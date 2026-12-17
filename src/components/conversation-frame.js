@@ -108,6 +108,11 @@ class ConversationFrame extends HTMLElement {
     this.recordingControlFor(role).setSaving(isSaving);
   }
 
+  stopRecordingPreviews() {
+    this._questionRecording.stopPreview();
+    this._answerRecording.stopPreview();
+  }
+
   updateRecordingControls() {
     for (const role of ['question', 'answer']) {
       const control = this.recordingControlFor(role);

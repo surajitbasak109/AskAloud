@@ -119,6 +119,12 @@ class RecordingControl extends HTMLElement {
     this._uploadLabel.textContent = isSaving ? 'Saving…' : 'Upload WAV';
   }
 
+  stopPreview() {
+    if (!this._audio.src) return;
+    this._audio.pause();
+    this._audio.currentTime = 0;
+  }
+
   releasePreview() {
     this._audio.pause();
     this._audio.removeAttribute('src');

@@ -1,6 +1,7 @@
 import 'highlight.js/styles/github-dark.css';
 import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
+import { PlaybackController } from './playback/playback-controller.js';
 import {
   deleteDocument,
   deleteRecording,
@@ -22,6 +23,7 @@ let playing = false;
 let speechRate = 1;
 let activeDocumentId = null;
 let recordings = [];
+const playbackController = new PlaybackController();
 
 // The application communicates through each component's public API.
 const headerEl = document.querySelector('voiceover-header');
@@ -91,7 +93,8 @@ function loadDocument(metadata, questionsAndAnswers, savedDocument = null, saved
   activeDocumentId = savedDocument?.id || null;
   recordings = savedRecordings;
   playing = false;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  playbackController.stop();
+  readerEl.stopRecordingPreviews();
   headerEl.setMeta(metadata);
   welcomeEl.hidden = true;
   questionLibraryEl.hidden = true;
@@ -240,23 +243,44 @@ async function handleRecordingRemoved({ detail }) {
 function speakCurrent() {
   const item = conversation[currentIndex];
   if (!item) { stopPlayback(); return; }
-  const voice = readerEl.voice;
-  const selectedVoice = () => (voice ? speechSynthesis.getVoices().find((item) => item.name === voice) || null : null);
-  const questionUtterance = new SpeechSynthesisUtterance('Question. ' + item.q);
-  const questionVoice = selectedVoice();
-  if (questionVoice) questionUtterance.voice = questionVoice;
-  questionUtterance.rate = speechRate;
-  questionUtterance.onend = () => {
-    if (!playing) return;
-    if (!item.a) { showNextFrame(); return; }
-    const answerUtterance = new SpeechSynthesisUtterance('Answer. ' + item.a);
-    const answerVoice = selectedVoice();
-    if (answerVoice) answerUtterance.voice = answerVoice;
-    answerUtterance.rate = speechRate;
-    answerUtterance.onend = () => { if (playing) showNextFrame(); };
-    speechSynthesis.speak(answerUtterance);
-  };
-  speechSynthesis.speak(questionUtterance);
+  readerEl.stopRecordingPreviews();
+  const questionRecording = recordings.find((recording) => (
+    recording.questionIndex === currentIndex && recording.role === 'question'
+  ));
+  const answerRecording = recordings.find((recording) => (
+    recording.questionIndex === currentIndex && recording.role === 'answer'
+  ));
+  const segments = [];
+
+  if (questionRecording) {
+    segments.push({
+      type: 'recording',
+      blob: questionRecording.blob,
+      fallbackText: item.q ? `Question. ${item.q}` : null,
+    });
+  } else if (item.q) {
+    segments.push({ type: 'speech', text: `Question. ${item.q}` });
+  }
+
+  if (answerRecording) {
+    segments.push({
+      type: 'recording',
+      blob: answerRecording.blob,
+      fallbackText: item.a ? `Answer. ${item.a}` : null,
+    });
+  } else if (item.a) {
+    segments.push({ type: 'speech', text: `Answer. ${item.a}` });
+  }
+
+  playbackController.playSequence(segments, {
+    voiceName: readerEl.voice,
+    rate: speechRate,
+    onComplete: () => { if (playing) showNextFrame(); },
+    onError: (error) => {
+      stopPlayback();
+      alert(error.message);
+    },
+  });
 }
 
 function showNextFrame() {
@@ -270,7 +294,8 @@ function showNextFrame() {
 
 function stopPlayback() {
   playing = false;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  playbackController.stop();
+  readerEl.stopRecordingPreviews();
   readerEl.setPlaying(false);
 }
 
@@ -309,8 +334,8 @@ function bindEvents() {
     speakCurrent();
   });
 
-  readerEl.addEventListener('pause', () => speechSynthesis.pause());
-  readerEl.addEventListener('resume', () => speechSynthesis.resume());
+  readerEl.addEventListener('pause', () => playbackController.pause());
+  readerEl.addEventListener('resume', () => playbackController.resume());
   readerEl.addEventListener('stop', stopPlayback);
 
   readerEl.addEventListener('rate-change', (e) => {
