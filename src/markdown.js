@@ -6,6 +6,7 @@ import css from 'highlight.js/lib/languages/css';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import markdownLanguage from 'highlight.js/lib/languages/markdown';
+import php from 'highlight.js/lib/languages/php';
 import python from 'highlight.js/lib/languages/python';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
@@ -16,6 +17,7 @@ hljs.registerLanguage('css', css);
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('json', json);
 hljs.registerLanguage('markdown', markdownLanguage);
+hljs.registerLanguage('php', php);
 hljs.registerLanguage('python', python);
 hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('xml', xml);
@@ -25,11 +27,21 @@ const markdown = new Marked(
   markedHighlight({
     langPrefix: 'hljs language-',
     highlight(code, languageName) {
-      const language = hljs.getLanguage(languageName) ? languageName : 'plaintext';
-      return hljs.highlight(code, { language }).value;
+      if (!hljs.getLanguage(languageName)) return escapeCodeHtml(code);
+      return hljs.highlight(code, { language: languageName }).value;
     },
   })
 );
+
+function escapeCodeHtml(code) {
+  return code.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
 
 /** Render Markdown while treating embedded raw HTML as text. */
 export function renderMarkdown(source) {

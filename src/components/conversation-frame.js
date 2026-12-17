@@ -1,4 +1,5 @@
 import { sharedReset, emitComponentEvent } from './shared.js';
+import highlightStyles from 'highlight.js/styles/github-dark.css?inline';
 import './recording-control.js';
 
 const markdownStyles = `
@@ -27,6 +28,7 @@ class ConversationFrame extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${sharedReset}
+        ${highlightStyles}
         :host { font-family: system-ui, sans-serif; }
         .layout { flex: 1; display: grid; grid-template-columns: 1fr; gap: 1rem; min-height: 0; }
         @media (min-width: 768px) { .layout { grid-template-columns: 2fr 3fr; } }
