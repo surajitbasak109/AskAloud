@@ -41,13 +41,13 @@ class VoiceoverFooter extends HTMLElement {
       <footer>
         <div class="inner">
           <div class="brand"><voiceover-logo large></voiceover-logo><span>Voiceover Reader</span></div>
-          <p class="tip">Practice aloud with browser speech or your own WAV recordings. Export backups from Questions to keep a copy.</p>
+          <p class="tip">Use ← / → to move between questions. Practice aloud with browser speech or your WAV recordings; export backups from Questions.</p>
           <nav aria-label="Question navigation" hidden>
-            <button type="button" class="previous" hidden>
+            <button type="button" class="previous" aria-keyshortcuts="ArrowLeft" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
               <span>Previous Question</span>
             </button>
-            <button type="button" class="next" hidden>
+            <button type="button" class="next" aria-keyshortcuts="ArrowRight" hidden>
               <span>Next Question</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
             </button>

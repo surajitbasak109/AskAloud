@@ -48,7 +48,7 @@ class ConversationFrame extends HTMLElement {
       </style>
       <div class="layout">
         <div><div class="question-card">
-          <div class="question-content"><div class="question-number">Question 1</div><div class="question-text"></div></div>
+          <div class="question-content"><div class="question-number" aria-live="polite" aria-atomic="true">Question 1</div><div class="question-text"></div></div>
           <recording-control class="question-recording"></recording-control>
         </div></div>
         <div class="answer-column">

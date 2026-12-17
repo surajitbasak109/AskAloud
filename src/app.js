@@ -1,6 +1,7 @@
 import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
 import { PlaybackController } from './playback/playback-controller.js';
+import { bindQuestionArrowNavigation } from './keyboard-navigation.js';
 import {
   deleteDocument,
   deleteRecording,
@@ -347,6 +348,16 @@ function loadVoices() {
 
 // ---------- Events ----------
 function bindEvents() {
+  bindQuestionArrowNavigation({
+    getState: () => ({
+      active: !readerEl.hidden,
+      index: currentIndex,
+      total: conversation.length,
+    }),
+    onPrevious: () => navigateBy(-1),
+    onNext: () => navigateBy(1),
+  });
+
   readerEl.addEventListener('next', () => {
     navigateBy(1);
   });
