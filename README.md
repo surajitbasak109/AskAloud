@@ -4,7 +4,7 @@ Voiceover Reader is a browser app for reading Markdown question-and-answer conve
 
 The app runs in the browser. Uploaded documents are stored in that browser's IndexedDB database; they are not sent to a server or synced to another device.
 
-Saved conversations can also have an optional WAV recording attached to each question and answer. Recordings can be previewed, replaced, or removed independently. During playback, the app uses a saved recording when available and falls back to browser text-to-speech for parts without recordings.
+Saved conversations can also have an optional WAV recording attached to each question and answer. Recordings can be previewed, replaced, or removed independently. A bulk importer can match names like `question-001.wav` and `answer-001.wav`, then lets users review and correct the mapping. During playback, the app uses a saved recording when available and falls back to browser text-to-speech for parts without recordings.
 
 ## A few stories about using the app
 
@@ -68,7 +68,7 @@ Yes. Markers inside fenced code blocks are treated as code:
 ```
 ````
 
-The parser recognizes `<!-- Q -->` and `<!-- A -->` on their own lines, case-insensitively. It supports fenced blocks using backticks or tildes. Raw HTML in question and answer text is displayed as text. Code highlighting is bundled for Bash, CSS, JavaScript, JSON, Markdown, Python, TypeScript, XML, and YAML; other language labels fall back to plain text.
+The parser recognizes `<!-- Q -->` and `<!-- A -->` on their own lines, case-insensitively. It supports fenced blocks using backticks or tildes. Raw HTML in question and answer text is displayed as text. Code highlighting is bundled for Bash, CSS, JavaScript, JSON, Markdown, PHP, Python, TypeScript, XML, and YAML; other language labels fall back to plain text.
 
 ## What happens after upload
 
@@ -98,6 +98,7 @@ src/
     markdown-upload.js       File picker UI; emits the selected File
     question-library.js      Saved-question listing UI; emits open/delete events
     recording-control.js     WAV upload, preview, replace, and remove UI
+    bulk-recording-import.js Multi-file matching and mapping review UI
     voiceover-header.js      App header, metadata, Questions link slot, sample action
     welcome-screen.js        Introductory UI
     playback-controls.js     Playback, speed, voice, and progress controls

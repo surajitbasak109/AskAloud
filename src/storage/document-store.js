@@ -74,6 +74,25 @@ export async function saveDocument({ fileName, markdown, metadata, questionCount
 
 /** Store or replace the WAV for a document question or answer. */
 export async function saveRecording({ documentId, questionIndex, role, file }) {
+  const [recording] = await saveRecordings([{ documentId, questionIndex, role, file }]);
+  return recording;
+}
+
+/** Store or replace several WAVs in one transaction. */
+export async function saveRecordings(recordings) {
+  if (!recordings.length) return [];
+
+  const normalizedRecordings = recordings.map(createRecordingRecord);
+  const database = await openDatabase();
+  const transaction = database.transaction(RECORDING_STORE, 'readwrite');
+  const store = transaction.objectStore(RECORDING_STORE);
+  for (const recording of normalizedRecordings) store.put(recording);
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
+  return normalizedRecordings;
+}
+
+function createRecordingRecord({ documentId, questionIndex, role, file }) {
+  if (!documentId) throw new TypeError('A saved document is required for WAV recordings.');
   if (!Number.isInteger(questionIndex) || questionIndex < 0) {
     throw new TypeError('Question index must be a non-negative integer.');
   }
@@ -84,8 +103,7 @@ export async function saveRecording({ documentId, questionIndex, role, file }) {
     throw new TypeError('Choose a WAV file.');
   }
 
-  const database = await openDatabase();
-  const recording = {
+  return {
     documentId,
     questionIndex,
     role,
@@ -95,10 +113,6 @@ export async function saveRecording({ documentId, questionIndex, role, file }) {
     size: file.size,
     savedAt: new Date().toISOString(),
   };
-  const transaction = database.transaction(RECORDING_STORE, 'readwrite');
-  transaction.objectStore(RECORDING_STORE).put(recording);
-  await completeTransaction(transaction).catch(throwHelpfulStorageError);
-  return recording;
 }
 
 export async function getRecording(documentId, questionIndex, role) {

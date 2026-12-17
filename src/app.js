@@ -1,4 +1,3 @@
-import 'highlight.js/styles/github-dark.css';
 import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
 import { PlaybackController } from './playback/playback-controller.js';
@@ -12,6 +11,7 @@ import {
   requestPersistentStorage,
   saveDocument,
   saveRecording,
+  saveRecordings,
 } from './storage/document-store.js';
 import { getCurrentRoute, navigateToReader, navigateToSample, watchRouteChanges } from './router.js';
 
@@ -100,12 +100,13 @@ function loadDocument(metadata, questionsAndAnswers, savedDocument = null, saved
   questionLibraryEl.hidden = true;
   readerEl.hidden = false;
   readerEl.setPlaying(false);
+  readerEl.setRecordingContext(activeDocumentId, conversation.length, recordings);
   showFrame(0);
 }
 
 function showWelcome() {
   stopPlayback();
-  readerEl.setRecordings(null, []);
+  readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = false;
   questionLibraryEl.hidden = true;
@@ -114,7 +115,7 @@ function showWelcome() {
 
 async function showQuestionLibrary() {
   stopPlayback();
-  readerEl.setRecordings(null, []);
+  readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
   questionLibraryEl.hidden = false;
@@ -137,7 +138,7 @@ async function showQuestionLibrary() {
 
 async function showSavedDocument(id) {
   stopPlayback();
-  readerEl.setRecordings(null, []);
+  readerEl.setRecordingContext(null, 0, []);
   headerEl.setMeta({});
   welcomeEl.hidden = true;
   questionLibraryEl.hidden = true;
@@ -236,6 +237,23 @@ async function handleRecordingRemoved({ detail }) {
     await refreshRecordings(documentId);
   } catch (error) {
     alert(error.message);
+  }
+}
+
+async function handleBulkRecordingsImported({ detail }) {
+  const { documentId, recordings: selectedRecordings } = detail;
+  if (!documentId || documentId !== activeDocumentId) return;
+
+  readerEl.setBulkImporting(true);
+  try {
+    await saveRecordings(selectedRecordings.map((recording) => ({
+      ...recording,
+      documentId,
+    })));
+    await refreshRecordings(documentId);
+    readerEl.finishBulkImport();
+  } catch (error) {
+    readerEl.finishBulkImport(error.message);
   }
 }
 
@@ -344,6 +362,7 @@ function bindEvents() {
 
   readerEl.addEventListener('recording-selected', handleRecordingSelected);
   readerEl.addEventListener('recording-remove', handleRecordingRemoved);
+  readerEl.addEventListener('recordings-import', handleBulkRecordingsImported);
 
   markdownUploadEl.addEventListener('file-selected', (event) => {
     handleFileSelected(event.detail.file);
