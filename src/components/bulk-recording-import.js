@@ -10,8 +10,9 @@ class BulkRecordingImport extends HTMLElement {
         ${sharedReset}
         :host { display: block; font-family: system-ui, sans-serif; }
         :host([hidden]) { display: none; }
-        .toolbar { display: flex; justify-content: flex-end; margin: 0 0 .75rem; }
-        .open { border: 1px solid #c7d2fe; border-radius: .5rem; padding: .5rem .8rem; background: #eef2ff; color: #4338ca; font: 600 .8rem system-ui, sans-serif; }
+        :host { flex: none; }
+        .toolbar { display: flex; justify-content: flex-end; margin: 0 0 .4rem; }
+        .open { border: 1px solid #c7d2fe; border-radius: .45rem; padding: .4rem .7rem; background: #eef2ff; color: #4338ca; font: 600 .75rem system-ui, sans-serif; }
         .open:hover { background: #e0e7ff; }
         .open:disabled { cursor: not-allowed; opacity: .55; }
         .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }

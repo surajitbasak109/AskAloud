@@ -11,10 +11,10 @@ class VoiceoverReader extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${sharedReset}
-        :host { display: flex; flex: 1; flex-direction: column; font-family: system-ui, sans-serif; }
+        :host { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; font-family: system-ui, sans-serif; }
         :host([hidden]) { display: none; }
-        playback-controls, bulk-recording-import, conversation-frame { display: block; width: 100%; }
-        conversation-frame { flex: 1; display: flex; flex-direction: column; }
+        playback-controls, bulk-recording-import { display: block; flex: none; width: 100%; }
+        conversation-frame { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
       </style>
       <playback-controls></playback-controls>
       <bulk-recording-import></bulk-recording-import>
