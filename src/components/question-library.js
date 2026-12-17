@@ -13,6 +13,7 @@ class QuestionLibrary extends HTMLElement {
         section { background: #fff; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 1.5rem; }
         h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: #1e293b; }
         .intro { margin: 0 0 1.25rem; color: #64748b; font-size: .9rem; }
+        .storage-status { margin: 0 0 1rem; color: #64748b; font-size: .8rem; }
         .message { padding: 1rem; color: #64748b; background: #f8fafc; border-radius: .75rem; }
         .list { display: grid; gap: .75rem; }
         article { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: .75rem; }
@@ -28,11 +29,13 @@ class QuestionLibrary extends HTMLElement {
       <section aria-labelledby="saved-documents-title">
         <h2 id="saved-documents-title">Saved Questions</h2>
         <p class="intro">Your uploaded Markdown conversations are saved in this browser.</p>
+        <p class="storage-status" role="status"></p>
         <p class="message" role="status">Loading saved questions…</p>
         <div class="list"></div>
       </section>
     `;
     this._message = this.shadowRoot.querySelector('.message');
+    this._storageStatus = this.shadowRoot.querySelector('.storage-status');
     this._list = this.shadowRoot.querySelector('.list');
   }
 
@@ -46,6 +49,19 @@ class QuestionLibrary extends HTMLElement {
     this._message.hidden = false;
     this._message.textContent = message;
     this._list.replaceChildren();
+  }
+
+  setStorageStatus({ usage, quota, persisted }) {
+    const usageText = Number.isFinite(usage) && Number.isFinite(quota)
+      ? `Approximate storage: ${formatBytes(usage)} used of ${formatBytes(quota)}.`
+      : 'Storage usage estimate is unavailable.';
+    const persistenceText = persisted === true
+      ? ' Persistent storage was granted by the browser; keep a separate backup for important files.'
+      : persisted === false
+        ? ' The browser may clear this data under storage pressure; keep original files somewhere safe.'
+        : ' Persistent storage status is unavailable; keep original files somewhere safe.';
+
+    this._storageStatus.textContent = usageText + persistenceText;
   }
 
   setDocuments(documents) {
@@ -92,6 +108,20 @@ class QuestionLibrary extends HTMLElement {
     row.append(details, openButton, deleteButton);
     return row;
   }
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} bytes`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = bytes / 1024;
+  let unitIndex = 0;
+
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${value.toFixed(1)} ${units[unitIndex]}`;
 }
 
 customElements.define('question-library', QuestionLibrary);

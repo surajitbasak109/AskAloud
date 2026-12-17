@@ -1,6 +1,8 @@
 const DATABASE_NAME = 'voiceover-reader';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 const DOCUMENT_STORE = 'documents';
+const RECORDING_STORE = 'recordings';
+const RECORDINGS_BY_DOCUMENT = 'by-document';
 
 let databasePromise;
 
@@ -17,6 +19,12 @@ function openDatabase() {
         const database = request.result;
         if (!database.objectStoreNames.contains(DOCUMENT_STORE)) {
           database.createObjectStore(DOCUMENT_STORE, { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains(RECORDING_STORE)) {
+          const recordings = database.createObjectStore(RECORDING_STORE, {
+            keyPath: ['documentId', 'questionIndex', 'role'],
+          });
+          recordings.createIndex(RECORDINGS_BY_DOCUMENT, 'documentId');
         }
       };
 
@@ -60,8 +68,64 @@ export async function saveDocument({ fileName, markdown, metadata, questionCount
 
   const transaction = database.transaction(DOCUMENT_STORE, 'readwrite');
   transaction.objectStore(DOCUMENT_STORE).add(document);
-  await completeTransaction(transaction);
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
   return document;
+}
+
+/** Store or replace the WAV for a document question or answer. */
+export async function saveRecording({ documentId, questionIndex, role, file }) {
+  if (!Number.isInteger(questionIndex) || questionIndex < 0) {
+    throw new TypeError('Question index must be a non-negative integer.');
+  }
+  if (role !== 'question' && role !== 'answer') {
+    throw new TypeError('Recording role must be question or answer.');
+  }
+  if (!file || !/\.wav$/i.test(file.name || '')) {
+    throw new TypeError('Choose a WAV file.');
+  }
+
+  const database = await openDatabase();
+  const recording = {
+    documentId,
+    questionIndex,
+    role,
+    blob: file,
+    fileName: file.name,
+    mimeType: file.type || 'audio/wav',
+    size: file.size,
+    savedAt: new Date().toISOString(),
+  };
+  const transaction = database.transaction(RECORDING_STORE, 'readwrite');
+  transaction.objectStore(RECORDING_STORE).put(recording);
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
+  return recording;
+}
+
+export async function getRecording(documentId, questionIndex, role) {
+  const database = await openDatabase();
+  const transaction = database.transaction(RECORDING_STORE, 'readonly');
+  const request = transaction.objectStore(RECORDING_STORE)
+    .get([documentId, questionIndex, role]);
+
+  return requestResult(request, 'Could not load this recording.');
+}
+
+export async function listRecordings(documentId) {
+  const database = await openDatabase();
+  const transaction = database.transaction(RECORDING_STORE, 'readonly');
+  const request = transaction.objectStore(RECORDING_STORE)
+    .index(RECORDINGS_BY_DOCUMENT)
+    .getAll(documentId);
+
+  return requestResult(request, 'Could not load the document recordings.');
+}
+
+export async function deleteRecording(documentId, questionIndex, role) {
+  const database = await openDatabase();
+  const transaction = database.transaction(RECORDING_STORE, 'readwrite');
+  transaction.objectStore(RECORDING_STORE)
+    .delete([documentId, questionIndex, role]);
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
 }
 
 export async function listDocuments() {
@@ -69,14 +133,9 @@ export async function listDocuments() {
   const transaction = database.transaction(DOCUMENT_STORE, 'readonly');
   const request = transaction.objectStore(DOCUMENT_STORE).getAll();
 
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => {
-      const documents = request.result;
-      documents.sort((left, right) => right.savedAt.localeCompare(left.savedAt));
-      resolve(documents);
-    };
-    request.onerror = () => reject(request.error || new Error('Could not load saved questions.'));
-  });
+  const documents = await requestResult(request, 'Could not load saved questions.');
+  documents.sort((left, right) => right.savedAt.localeCompare(left.savedAt));
+  return documents;
 }
 
 export async function getDocument(id) {
@@ -84,15 +143,60 @@ export async function getDocument(id) {
   const transaction = database.transaction(DOCUMENT_STORE, 'readonly');
   const request = transaction.objectStore(DOCUMENT_STORE).get(id);
 
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result || null);
-    request.onerror = () => reject(request.error || new Error('Could not open the saved document.'));
-  });
+  return requestResult(request, 'Could not open the saved document.');
 }
 
 export async function deleteDocument(id) {
   const database = await openDatabase();
-  const transaction = database.transaction(DOCUMENT_STORE, 'readwrite');
-  transaction.objectStore(DOCUMENT_STORE).delete(id);
-  await completeTransaction(transaction);
+  const transaction = database.transaction([DOCUMENT_STORE, RECORDING_STORE], 'readwrite');
+  const documents = transaction.objectStore(DOCUMENT_STORE);
+  const recordings = transaction.objectStore(RECORDING_STORE);
+  const recordingKeys = recordings.index(RECORDINGS_BY_DOCUMENT).getAllKeys(id);
+
+  recordingKeys.onsuccess = () => {
+    for (const key of recordingKeys.result) recordings.delete(key);
+  };
+  documents.delete(id);
+  await completeTransaction(transaction).catch(throwHelpfulStorageError);
+}
+
+/** Return approximate usage and whether the browser granted persistent storage. */
+export async function getStorageStatus() {
+  const storage = navigator.storage;
+  if (!storage) return { usage: null, quota: null, persisted: null };
+
+  const [estimate, persisted] = await Promise.all([
+    storage.estimate?.().catch(() => null) ?? null,
+    storage.persisted?.().catch(() => null) ?? null,
+  ]);
+
+  return {
+    usage: estimate?.usage ?? null,
+    quota: estimate?.quota ?? null,
+    persisted,
+  };
+}
+
+/** Ask once after a user saves content; browsers may decline this request. */
+export async function requestPersistentStorage() {
+  if (!navigator.storage?.persist) return null;
+  try {
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+}
+
+function requestResult(request, fallbackMessage) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result ?? null);
+    request.onerror = () => reject(request.error || new Error(fallbackMessage));
+  });
+}
+
+function throwHelpfulStorageError(error) {
+  if (error?.name === 'QuotaExceededError') {
+    throw new Error('Browser storage is full. Delete unused saved documents or recordings, or try a smaller file.');
+  }
+  throw error;
 }

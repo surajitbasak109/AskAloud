@@ -1,7 +1,14 @@
 import 'highlight.js/styles/github-dark.css';
 import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
-import { deleteDocument, getDocument, listDocuments, saveDocument } from './storage/document-store.js';
+import {
+  deleteDocument,
+  getDocument,
+  getStorageStatus,
+  listDocuments,
+  requestPersistentStorage,
+  saveDocument,
+} from './storage/document-store.js';
 import { getCurrentRoute, navigateToReader, navigateToSample, watchRouteChanges } from './router.js';
 
 // ---------- Application state ----------
@@ -101,8 +108,14 @@ async function showQuestionLibrary() {
   questionLibraryEl.setLoading();
 
   try {
-    const documents = await listDocuments();
-    if (getCurrentRoute().name === 'questions') questionLibraryEl.setDocuments(documents);
+    const [documents, storageStatus] = await Promise.all([
+      listDocuments(),
+      getStorageStatus(),
+    ]);
+    if (getCurrentRoute().name === 'questions') {
+      questionLibraryEl.setDocuments(documents);
+      questionLibraryEl.setStorageStatus(storageStatus);
+    }
   } catch (error) {
     if (getCurrentRoute().name === 'questions') questionLibraryEl.setError(error.message);
   }
@@ -166,6 +179,7 @@ async function handleFileSelected(file) {
       metadata,
       questionCount: pairs.length,
     });
+    requestPersistentStorage();
     navigateToReader(savedDocument.id);
   } catch (error) {
     alert(`Could not save this Markdown file in this browser. ${error.message}`);
