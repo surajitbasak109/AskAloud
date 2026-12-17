@@ -42,6 +42,37 @@ button {
   cursor: pointer;
 }
 
+voiceover-header > .questions-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: .45rem 1rem;
+  border: 2px solid #26344b;
+  border-radius: .5rem;
+  background: #fff;
+  box-shadow: 2px 2px 0 #26344b;
+  color: #26344b;
+  font: 700 .875rem/1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+voiceover-header > .questions-link:hover {
+  background: #fff1bd;
+}
+
+voiceover-header > .questions-link:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #26344b;
+}
+
+voiceover-header > .questions-link:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 2px;
+}
+
 /* Custom Elements are inline by default — make them block-level hosts. */
 voiceover-header,
 voiceover-welcome,
