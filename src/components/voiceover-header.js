@@ -9,7 +9,7 @@ class VoiceoverHeader extends HTMLElement {
       <style>
         ${sharedReset}
         header { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-bottom: 1px solid #e2e8f0; }
-        .inner { max-width: 72rem; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+        .inner { width: 100%; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
         h1 { font: 700 1.25rem system-ui, sans-serif; color: #4338ca; margin: 0; }
         .meta { display: none; flex-direction: column; font: .875rem system-ui, sans-serif; color: #475569; }
         .meta.show { display: flex; }
