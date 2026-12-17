@@ -1,0 +1,74 @@
+import { sharedReset, emitComponentEvent } from './shared.js';
+
+const markdownStyles = `
+  .question-text ul, .answer-text ul { list-style: disc; padding-left: 1.5rem; margin: .5rem 0; }
+  .question-text ol, .answer-text ol { list-style: decimal; padding-left: 1.5rem; margin: .5rem 0; }
+  .question-text ul ul, .answer-text ul ul { list-style: circle; margin: .25rem 0; }
+  .question-text li, .answer-text li { margin: .25rem 0; }
+  .question-text p, .answer-text p { margin: .5rem 0; }
+  .question-text h1, .answer-text h1 { font-size: 1.5rem; font-weight: 700; margin: .75rem 0 .5rem; }
+  .question-text h2, .answer-text h2 { font-size: 1.25rem; font-weight: 700; margin: .75rem 0 .5rem; }
+  .question-text h3, .answer-text h3 { font-size: 1.1rem; font-weight: 700; margin: .75rem 0 .5rem; }
+  .question-text blockquote, .answer-text blockquote { border-left: 4px solid #94a3b8; padding-left: .75rem; color: #475569; margin: .5rem 0; }
+  .question-text pre, .answer-text pre { border-radius: .5rem; overflow-x: auto; margin: .5rem 0; }
+  .question-text pre code, .answer-text pre code { display: block; padding: .75rem; font-size: .875rem; }
+  .question-text :not(pre) > code, .answer-text :not(pre) > code { background: #e2e8f0; padding: .1rem .35rem; border-radius: .25rem; font-size: .9em; }
+  .question-text table, .answer-text table { border-collapse: collapse; margin: .5rem 0; }
+  .question-text th, .answer-text th, .question-text td, .answer-text td { border: 1px solid #cbd5e1; padding: .35rem .6rem; }
+  .question-text th, .answer-text th { background: #f1f5f9; font-weight: 600; }
+`;
+
+/** Displays one question and answer and emits a next event. */
+class ConversationFrame extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.innerHTML = `
+      <style>
+        ${sharedReset}
+        :host { font-family: system-ui, sans-serif; }
+        .layout { flex: 1; display: grid; grid-template-columns: 1fr; gap: 1rem; min-height: 0; }
+        @media (min-width: 768px) { .layout { grid-template-columns: 2fr 3fr; } }
+        .question-card { background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 1rem; padding: 1.25rem; height: fit-content; max-height: 70vh; overflow-y: auto; }
+        @media (min-width: 768px) { .question-card { position: sticky; top: 1rem; } }
+        .answer-column { display: flex; flex-direction: column; min-height: 0; }
+        .answer-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 1rem; padding: 1.25rem; flex: 1; overflow-y: auto; max-height: 70vh; }
+        .question-number, .answer-number { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
+        .question-number { color: #2563eb; }
+        .answer-number { color: #16a34a; }
+        .question-text, .answer-text { font-size: 1rem; line-height: 1.625; }
+        ${markdownStyles}
+        .next { margin-top: .75rem; width: 100%; background: #4f46e5; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .75rem; border: 0; }
+        .next:hover { background: #4338ca; }
+      </style>
+      <div class="layout">
+        <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div></div></div>
+        <div class="answer-column">
+          <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
+          <button type="button" class="next">Next Question</button>
+        </div>
+      </div>
+    `;
+    this._questionNumber = this.shadowRoot.querySelector('.question-number');
+    this._answerNumber = this.shadowRoot.querySelector('.answer-number');
+    this._questionText = this.shadowRoot.querySelector('.question-text');
+    this._answerText = this.shadowRoot.querySelector('.answer-text');
+    this._answerCard = this.shadowRoot.querySelector('.answer-card');
+    this._nextButton = this.shadowRoot.querySelector('.next');
+  }
+
+  connectedCallback() {
+    this._nextButton.addEventListener('click', () => emitComponentEvent(this, 'next'));
+  }
+
+  showFrame(index, total, questionHtml, answerHtml) {
+    this._questionNumber.textContent = `Question ${index + 1}`;
+    this._answerNumber.textContent = `Answer ${index + 1}`;
+    this._questionText.innerHTML = questionHtml;
+    this._answerText.innerHTML = answerHtml;
+    this._answerCard.scrollTop = 0;
+    this._nextButton.textContent = index === total - 1 ? 'Start Over' : 'Next Question';
+  }
+}
+
+customElements.define('conversation-frame', ConversationFrame);

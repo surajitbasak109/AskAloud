@@ -1,34 +1,21 @@
-import { Marked } from 'marked';
-import { markedHighlight } from 'marked-highlight';
-import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
+import './components/index.js';
+import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
 
-// ---------- State ----------
-let pairs = []; // [{ q, a }]
-let idx = 0; // current frame
+// ---------- Application state ----------
+// Each conversation item has the shape { q, a }.
+let conversation = [];
+let currentIndex = 0;
 let playing = false;
-let rate = 1;
+let speechRate = 1;
 
-const el = (id) => document.getElementById(id);
+// The application communicates through each component's public API.
+const headerEl = document.querySelector('voiceover-header');
+const welcomeEl = document.querySelector('voiceover-welcome');
+const readerEl = document.querySelector('voiceover-reader');
+const markdownUploadEl = document.querySelector('markdown-upload');
 
-// ---------- Markdown renderer ----------
-const marked = new Marked(
-  markedHighlight({
-    langPrefix: 'hljs language-',
-    highlight(code, lang) {
-      const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-      return hljs.highlight(code, { language }).value;
-    },
-  })
-);
-
-function mdToHtml(src) {
-  // Raw HTML in the source is shown as text, never run.
-  const safe = src.replace(/</g, '&lt;');
-  return marked.parse(safe, { gfm: true, breaks: false });
-}
-
-// ---------- Sample markdown with metadata ----------
+// ---------- Example conversation ----------
 const SAMPLE_MD = `---
 title: "Getting Started with Voiceovers"
 author: "Surajit Basak"
@@ -67,196 +54,123 @@ Can I control the voice?
 Yes! You can change the speaking speed and choose any voice installed on your system. Playback automatically moves to the next question after each answer finishes.
 `;
 
-// ---------- Parsing ----------
-// A line holding only <!-- Q --> starts a question, a line holding only <!-- A -->
-// starts its answer. Everything after a marker, up to the next marker, belongs to it.
-// Markers inside fenced code blocks (``` or ~~~) are ignored.
-function parseMarkdown(text) {
-  const meta = {};
-  let body = text;
-  const fm = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
-  if (fm) {
-    body = text.slice(fm[0].length);
-    fm[1].split('\n').forEach((line) => {
-      const m = line.match(/^(\w[\w-]*)\s*:\s*"?(.*?)"?\s*$/);
-      if (m) meta[m[1].toLowerCase()] = m[2];
-    });
-  }
-  const markerRe = /^\s*<!--\s*([QA])\s*-->\s*$/i;
-  const fenceRe = /^\s*(```|~~~)/;
-  const found = [];
-  let cur = null;
-  let role = null;
-  let buf = [];
-  let inCode = false;
-  let fence = null;
-  const flush = () => {
-    if (cur && role) cur[role] = buf.join('\n').trim();
-    buf = [];
-  };
-  for (const line of body.split('\n')) {
-    const f = line.match(fenceRe);
-    if (f) {
-      if (!inCode) {
-        inCode = true;
-        fence = f[1];
-      } else if (f[1] === fence) {
-        inCode = false;
-      }
-      buf.push(line);
-      continue;
-    }
-    const m = inCode ? null : line.match(markerRe);
-    if (m) {
-      flush();
-      if (m[1].toUpperCase() === 'Q') {
-        cur = { q: '', a: '' };
-        found.push(cur);
-        role = 'q';
-      } else {
-        if (!cur) {
-          cur = { q: '', a: '' };
-          found.push(cur);
-        }
-        role = 'a';
-      }
-      continue;
-    }
-    if (role) buf.push(line);
-  }
-  flush();
-  return { meta, pairs: found.filter((p) => p.q || p.a) };
-}
-
 // ---------- Rendering one frame ----------
-function showFrame(i) {
-  if (i < 0 || i >= pairs.length) return;
-  idx = i;
-  el('qNum').textContent = 'Question ' + (i + 1);
-  el('aNum').textContent = 'Answer ' + (i + 1);
-  el('qText').innerHTML = mdToHtml(pairs[i].q);
-  el('aText').innerHTML = mdToHtml(pairs[i].a || '(No answer provided.)');
-  el('answerScroll').scrollTop = 0;
-  el('progress').textContent = (i + 1) + ' / ' + pairs.length;
-  el('nextBtn').textContent = i === pairs.length - 1 ? '↺ Start Over' : 'Next Question →';
+// Render the selected item through the reader component's public API.
+function showFrame(index) {
+  if (index < 0 || index >= conversation.length) return;
+  currentIndex = index;
+  readerEl.showFrame(
+    index,
+    conversation.length,
+    renderMarkdown(conversation[index].q),
+    renderMarkdown(conversation[index].a || '(No answer provided.)')
+  );
+  readerEl.setProgress((index + 1) + ' / ' + conversation.length);
 }
 
-function loadDoc(meta, list) {
-  pairs = list;
-  idx = 0;
+function loadDocument(metadata, questionsAndAnswers) {
+  conversation = questionsAndAnswers;
+  currentIndex = 0;
   playing = false;
   speechSynthesis.cancel();
-  if (meta.title || meta.author) {
-    el('meta').classList.remove('hidden');
-    el('meta').classList.add('flex');
-    el('docTitle').textContent = meta.title || 'Untitled';
-    el('docAuthor').textContent = meta.author ? 'by ' + meta.author + (meta.date ? ' · ' + meta.date : '') : '';
-  }
-  el('welcome').classList.add('hidden');
-  el('reader').classList.remove('hidden');
-  el('playBtn').textContent = '▶ Play';
+  headerEl.setMeta(metadata);
+  welcomeEl.hidden = true;
+  readerEl.hidden = false;
+  readerEl.setPlaying(false);
   showFrame(0);
 }
 
 // ---------- Speech ----------
 function speakCurrent() {
-  const p = pairs[idx];
-  if (!p) { stopAll(); return; }
-  const voice = el('voiceSel').value;
-  const getV = () => (voice ? speechSynthesis.getVoices().find((v) => v.name === voice) || null : null);
-  const u = new SpeechSynthesisUtterance('Question. ' + p.q);
-  const v = getV();
-  if (v) u.voice = v;
-  u.rate = rate;
-  u.onend = () => {
+  const item = conversation[currentIndex];
+  if (!item) { stopPlayback(); return; }
+  const voice = readerEl.voice;
+  const selectedVoice = () => (voice ? speechSynthesis.getVoices().find((item) => item.name === voice) || null : null);
+  const questionUtterance = new SpeechSynthesisUtterance('Question. ' + item.q);
+  const questionVoice = selectedVoice();
+  if (questionVoice) questionUtterance.voice = questionVoice;
+  questionUtterance.rate = speechRate;
+  questionUtterance.onend = () => {
     if (!playing) return;
-    if (!p.a) { nextFrame(); return; }
-    const u2 = new SpeechSynthesisUtterance('Answer. ' + p.a);
-    const v2 = getV();
-    if (v2) u2.voice = v2;
-    u2.rate = rate;
-    u2.onend = () => { if (playing) nextFrame(); };
-    speechSynthesis.speak(u2);
+    if (!item.a) { showNextFrame(); return; }
+    const answerUtterance = new SpeechSynthesisUtterance('Answer. ' + item.a);
+    const answerVoice = selectedVoice();
+    if (answerVoice) answerUtterance.voice = answerVoice;
+    answerUtterance.rate = speechRate;
+    answerUtterance.onend = () => { if (playing) showNextFrame(); };
+    speechSynthesis.speak(answerUtterance);
   };
-  speechSynthesis.speak(u);
+  speechSynthesis.speak(questionUtterance);
 }
 
-function nextFrame() {
-  if (idx === pairs.length - 1) {
-    stopAll();
+function showNextFrame() {
+  if (currentIndex === conversation.length - 1) {
+    stopPlayback();
     showFrame(0);
     return;
   }
-  showFrame(idx + 1);
+  showFrame(currentIndex + 1);
   if (playing) speakCurrent();
 }
 
-function stopAll() {
+function stopPlayback() {
   playing = false;
   speechSynthesis.cancel();
-  el('playBtn').textContent = '▶ Play';
+  readerEl.setPlaying(false);
 }
 
 // ---------- Voice list ----------
 function loadVoices() {
-  const sel = el('voiceSel');
-  sel.innerHTML = '<option value="">Default</option>';
-  speechSynthesis.getVoices().forEach((v) => {
-    const o = document.createElement('option');
-    o.value = v.name;
-    o.textContent = v.name;
-    sel.appendChild(o);
-  });
+  readerEl.setVoices(speechSynthesis.getVoices());
 }
 
 // ---------- Events ----------
 function bindEvents() {
-  el('nextBtn').addEventListener('click', () => {
+  readerEl.addEventListener('next', () => {
     const wasPlaying = playing;
-    stopAll();
-    if (idx === pairs.length - 1) { showFrame(0); return; }
-    showFrame(idx + 1);
-    if (wasPlaying) { playing = true; speakCurrent(); }
+    stopPlayback();
+    if (currentIndex === conversation.length - 1) { showFrame(0); return; }
+    showFrame(currentIndex + 1);
+    if (wasPlaying) { playing = true; readerEl.setPlaying(true); speakCurrent(); }
   });
 
-  el('playBtn').addEventListener('click', () => {
+  readerEl.addEventListener('play', () => {
     if (playing) return;
     playing = true;
-    el('playBtn').textContent = '🔊 Playing…';
+    readerEl.setPlaying(true);
     speakCurrent();
   });
 
-  el('pauseBtn').addEventListener('click', () => speechSynthesis.pause());
-  el('pauseBtn').addEventListener('dblclick', () => speechSynthesis.resume());
-  el('stopBtn').addEventListener('click', stopAll);
+  readerEl.addEventListener('pause', () => speechSynthesis.pause());
+  readerEl.addEventListener('resume', () => speechSynthesis.resume());
+  readerEl.addEventListener('stop', stopPlayback);
 
-  el('rate').addEventListener('input', (e) => {
-    rate = parseFloat(e.target.value);
-    el('rateVal').textContent = rate + 'x';
+  readerEl.addEventListener('rate-change', (e) => {
+    speechRate = e.detail.rate;
   });
 
-  el('fileInput').addEventListener('change', (e) => {
-    const f = e.target.files[0];
+  markdownUploadEl.addEventListener('file-selected', (e) => {
+    const f = e.detail.file;
     if (!f) return;
     const r = new FileReader();
     r.onload = () => {
-      const { meta, pairs: list } = parseMarkdown(r.result);
-      if (!list.length) {
+      const { metadata, pairs: items } = parseConversationMarkdown(r.result);
+      if (!items.length) {
         alert('No Q/A pairs found. Start each question with <!-- Q --> and each answer with <!-- A --> on its own line.');
         return;
       }
-      loadDoc(meta, list);
+      loadDocument(metadata, items);
     };
     r.readAsText(f);
   });
 
-  el('loadSampleBtn').addEventListener('click', () => {
-    const { meta, pairs: list } = parseMarkdown(SAMPLE_MD);
-    loadDoc(meta, list);
+  headerEl.addEventListener('load-sample', () => {
+    const { metadata, pairs: items } = parseConversationMarkdown(SAMPLE_MD);
+    loadDocument(metadata, items);
   });
 }
 
-// ---------- Init ----------
+// ---------- Startup ----------
 function init() {
   bindEvents();
   if ('speechSynthesis' in window) {
