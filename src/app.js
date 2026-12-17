@@ -1,6 +1,8 @@
 import 'highlight.js/styles/github-dark.css';
 import './components/index.js';
 import { parseConversationMarkdown, renderMarkdown } from './markdown.js';
+import { deleteDocument, getDocument, listDocuments, saveDocument } from './storage/document-store.js';
+import { getCurrentRoute, navigateToReader, navigateToSample, watchRouteChanges } from './router.js';
 
 // ---------- Application state ----------
 // Each conversation item has the shape { q, a }.
@@ -14,6 +16,7 @@ const headerEl = document.querySelector('voiceover-header');
 const welcomeEl = document.querySelector('voiceover-welcome');
 const readerEl = document.querySelector('voiceover-reader');
 const markdownUploadEl = document.querySelector('markdown-upload');
+const questionLibraryEl = document.querySelector('question-library');
 
 // ---------- Example conversation ----------
 const SAMPLE_MD = `---
@@ -72,12 +75,101 @@ function loadDocument(metadata, questionsAndAnswers) {
   conversation = questionsAndAnswers;
   currentIndex = 0;
   playing = false;
-  speechSynthesis.cancel();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   headerEl.setMeta(metadata);
   welcomeEl.hidden = true;
+  questionLibraryEl.hidden = true;
   readerEl.hidden = false;
   readerEl.setPlaying(false);
   showFrame(0);
+}
+
+function showWelcome() {
+  stopPlayback();
+  headerEl.setMeta({});
+  welcomeEl.hidden = false;
+  questionLibraryEl.hidden = true;
+  readerEl.hidden = true;
+}
+
+async function showQuestionLibrary() {
+  stopPlayback();
+  headerEl.setMeta({});
+  welcomeEl.hidden = true;
+  questionLibraryEl.hidden = false;
+  readerEl.hidden = true;
+  questionLibraryEl.setLoading();
+
+  try {
+    const documents = await listDocuments();
+    if (getCurrentRoute().name === 'questions') questionLibraryEl.setDocuments(documents);
+  } catch (error) {
+    if (getCurrentRoute().name === 'questions') questionLibraryEl.setError(error.message);
+  }
+}
+
+async function showSavedDocument(id) {
+  stopPlayback();
+  headerEl.setMeta({});
+  welcomeEl.hidden = true;
+  questionLibraryEl.hidden = true;
+  readerEl.hidden = true;
+
+  try {
+    const document = await getDocument(id);
+    const currentRoute = getCurrentRoute();
+    if (currentRoute.name !== 'reader' || currentRoute.id !== id) return;
+    if (!document) {
+      questionLibraryEl.hidden = false;
+      questionLibraryEl.setError('That saved conversation could not be found.');
+      return;
+    }
+
+    const { metadata, pairs } = parseConversationMarkdown(document.markdown);
+    loadDocument(metadata, pairs);
+  } catch (error) {
+    const currentRoute = getCurrentRoute();
+    if (currentRoute.name !== 'reader' || currentRoute.id !== id) return;
+    questionLibraryEl.hidden = false;
+    questionLibraryEl.setError(error.message);
+  }
+}
+
+function renderCurrentRoute() {
+  const route = getCurrentRoute();
+  if (route.name === 'questions') {
+    showQuestionLibrary();
+  } else if (route.name === 'reader') {
+    showSavedDocument(route.id);
+  } else if (route.name === 'sample') {
+    const { metadata, pairs } = parseConversationMarkdown(SAMPLE_MD);
+    loadDocument(metadata, pairs);
+  } else {
+    showWelcome();
+  }
+}
+
+async function handleFileSelected(file) {
+  if (!file) return;
+
+  try {
+    const markdown = await file.text();
+    const { metadata, pairs } = parseConversationMarkdown(markdown);
+    if (!pairs.length) {
+      alert('No Q/A pairs found. Start each question with <!-- Q --> and each answer with <!-- A --> on its own line.');
+      return;
+    }
+
+    const savedDocument = await saveDocument({
+      fileName: file.name,
+      markdown,
+      metadata,
+      questionCount: pairs.length,
+    });
+    navigateToReader(savedDocument.id);
+  } catch (error) {
+    alert(`Could not save this Markdown file in this browser. ${error.message}`);
+  }
 }
 
 // ---------- Speech ----------
@@ -114,7 +206,7 @@ function showNextFrame() {
 
 function stopPlayback() {
   playing = false;
-  speechSynthesis.cancel();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   readerEl.setPlaying(false);
 }
 
@@ -161,30 +253,36 @@ function bindEvents() {
     speechRate = e.detail.rate;
   });
 
-  markdownUploadEl.addEventListener('file-selected', (e) => {
-    const f = e.detail.file;
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      const { metadata, pairs: items } = parseConversationMarkdown(r.result);
-      if (!items.length) {
-        alert('No Q/A pairs found. Start each question with <!-- Q --> and each answer with <!-- A --> on its own line.');
-        return;
-      }
-      loadDocument(metadata, items);
-    };
-    r.readAsText(f);
+  markdownUploadEl.addEventListener('file-selected', (event) => {
+    handleFileSelected(event.detail.file);
   });
 
   headerEl.addEventListener('load-sample', () => {
-    const { metadata, pairs: items } = parseConversationMarkdown(SAMPLE_MD);
-    loadDocument(metadata, items);
+    navigateToSample();
+  });
+
+  questionLibraryEl.addEventListener('open-document', (event) => {
+    navigateToReader(event.detail.id);
+  });
+
+  questionLibraryEl.addEventListener('delete-document', async (event) => {
+    const { id } = event.detail;
+    if (!window.confirm('Delete this saved conversation from this browser?')) return;
+
+    try {
+      await deleteDocument(id);
+      await showQuestionLibrary();
+    } catch (error) {
+      questionLibraryEl.setError(error.message);
+    }
   });
 }
 
 // ---------- Startup ----------
 function init() {
   bindEvents();
+  watchRouteChanges(renderCurrentRoute);
+  renderCurrentRoute();
   if ('speechSynthesis' in window) {
     loadVoices();
     speechSynthesis.onvoiceschanged = loadVoices;

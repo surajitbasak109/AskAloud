@@ -10,10 +10,12 @@
   <!-- Components own their UI and communicate with the app through events. -->
   <voiceover-header>
     <markdown-upload slot="actions"></markdown-upload>
+    <a class="questions-link" href="#/questions" slot="actions">Questions</a>
   </voiceover-header>
 
   <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-1 flex flex-col">
     <voiceover-welcome></voiceover-welcome>
+    <question-library hidden></question-library>
     <voiceover-reader hidden></voiceover-reader>
   </main>
 

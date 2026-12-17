@@ -15,6 +15,8 @@ class VoiceoverHeader extends HTMLElement {
         .meta.show { display: flex; }
         .title { font-weight: 600; color: #1e293b; font-size: 1rem; }
         .actions { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+        .actions ::slotted(.questions-link) { color: #4338ca; font: 600 .875rem system-ui, sans-serif; text-decoration: none; padding: .5rem .25rem; }
+        .actions ::slotted(.questions-link:hover) { color: #312e81; text-decoration: underline; }
         .sample { background: #e2e8f0; color: #334155; font: 500 .875rem system-ui, sans-serif; padding: .5rem 1rem; border-radius: .5rem; border: 0; }
         .sample:hover { background: #cbd5e1; }
       </style>
