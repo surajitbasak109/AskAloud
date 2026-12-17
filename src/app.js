@@ -106,7 +106,6 @@ function speakCurrent() {
 function showNextFrame() {
   if (currentIndex === conversation.length - 1) {
     stopPlayback();
-    showFrame(0);
     return;
   }
   showFrame(currentIndex + 1);
@@ -119,6 +118,21 @@ function stopPlayback() {
   readerEl.setPlaying(false);
 }
 
+function navigateBy(offset) {
+  const nextIndex = currentIndex + offset;
+  if (nextIndex < 0 || nextIndex >= conversation.length) return;
+
+  const resumeAfterNavigation = playing;
+  stopPlayback();
+  showFrame(nextIndex);
+
+  if (resumeAfterNavigation) {
+    playing = true;
+    readerEl.setPlaying(true);
+    speakCurrent();
+  }
+}
+
 // ---------- Voice list ----------
 function loadVoices() {
   readerEl.setVoices(speechSynthesis.getVoices());
@@ -127,12 +141,10 @@ function loadVoices() {
 // ---------- Events ----------
 function bindEvents() {
   readerEl.addEventListener('next', () => {
-    const wasPlaying = playing;
-    stopPlayback();
-    if (currentIndex === conversation.length - 1) { showFrame(0); return; }
-    showFrame(currentIndex + 1);
-    if (wasPlaying) { playing = true; readerEl.setPlaying(true); speakCurrent(); }
+    navigateBy(1);
   });
+
+  readerEl.addEventListener('previous', () => navigateBy(-1));
 
   readerEl.addEventListener('play', () => {
     if (playing) return;

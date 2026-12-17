@@ -38,14 +38,20 @@ class ConversationFrame extends HTMLElement {
         .answer-number { color: #16a34a; }
         .question-text, .answer-text { font-size: 1rem; line-height: 1.625; }
         ${markdownStyles}
-        .next { margin-top: .75rem; width: 100%; background: #4f46e5; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .75rem; border: 0; }
-        .next:hover { background: #4338ca; }
+        .navigation { display: flex; gap: .75rem; margin-top: .75rem; }
+        .navigation button { flex: 1; background: #4f46e5; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .75rem; border: 0; }
+        .navigation button:hover { background: #4338ca; }
+        .navigation .previous { background: #2563eb; color: #fff; }
+        .navigation .previous:hover { background: #1d4ed8; }
       </style>
       <div class="layout">
         <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div></div></div>
         <div class="answer-column">
           <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
-          <button type="button" class="next">Next Question</button>
+          <nav class="navigation" aria-label="Question navigation">
+            <button type="button" class="previous">Previous Question</button>
+            <button type="button" class="next">Next Question</button>
+          </nav>
         </div>
       </div>
     `;
@@ -54,10 +60,12 @@ class ConversationFrame extends HTMLElement {
     this._questionText = this.shadowRoot.querySelector('.question-text');
     this._answerText = this.shadowRoot.querySelector('.answer-text');
     this._answerCard = this.shadowRoot.querySelector('.answer-card');
+    this._previousButton = this.shadowRoot.querySelector('.previous');
     this._nextButton = this.shadowRoot.querySelector('.next');
   }
 
   connectedCallback() {
+    this._previousButton.addEventListener('click', () => emitComponentEvent(this, 'previous'));
     this._nextButton.addEventListener('click', () => emitComponentEvent(this, 'next'));
   }
 
@@ -67,7 +75,8 @@ class ConversationFrame extends HTMLElement {
     this._questionText.innerHTML = questionHtml;
     this._answerText.innerHTML = answerHtml;
     this._answerCard.scrollTop = 0;
-    this._nextButton.textContent = index === total - 1 ? 'Start Over' : 'Next Question';
+    this._previousButton.hidden = index === 0;
+    this._nextButton.hidden = index === total - 1;
   }
 }
 
