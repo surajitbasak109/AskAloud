@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Minimal base styling */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f8fafc;
+  color: #111827;
+}
+
+button {
+  cursor: pointer;
+}
+
+#answerScroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+#answerScroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+/* Rendered markdown inside the question and answer panels.
+   Tailwind resets list styles, so bullets and numbers are restored here. */
+#qText ul, #aText ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+#qText ol, #aText ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+#qText ul ul, #aText ul ul { list-style: circle; margin: 0.25rem 0; }
+#qText li, #aText li { margin: 0.25rem 0; }
+#qText p, #aText p { margin: 0.5rem 0; }
+#qText h1, #aText h1 { font-size: 1.5rem; font-weight: 700; margin: 0.75rem 0 0.5rem; }
+#qText h2, #aText h2 { font-size: 1.25rem; font-weight: 700; margin: 0.75rem 0 0.5rem; }
+#qText h3, #aText h3 { font-size: 1.1rem; font-weight: 700; margin: 0.75rem 0 0.5rem; }
+#qText blockquote, #aText blockquote { border-left: 4px solid #94a3b8; padding-left: 0.75rem; color: #475569; margin: 0.5rem 0; }
+#qText pre, #aText pre { border-radius: 0.5rem; overflow-x: auto; margin: 0.5rem 0; }
+#qText pre code, #aText pre code { display: block; padding: 0.75rem; font-size: 0.875rem; }
+#qText :not(pre) > code, #aText :not(pre) > code { background: #e2e8f0; padding: 0.1rem 0.35rem; border-radius: 0.25rem; font-size: 0.9em; }
+#qText table, #aText table { border-collapse: collapse; margin: 0.5rem 0; }
+#qText th, #aText th, #qText td, #aText td { border: 1px solid #cbd5e1; padding: 0.35rem 0.6rem; }
+#qText th, #aText th { background: #f1f5f9; font-weight: 600; }
