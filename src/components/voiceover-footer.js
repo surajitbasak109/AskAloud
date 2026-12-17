@@ -67,9 +67,18 @@ class VoiceoverFooter extends HTMLElement {
 
   setNavigation(index, total) {
     const hasConversation = total > 1 && index >= 0;
+    const hidePrevious = !hasConversation || index === 0;
+    const hideNext = !hasConversation || index === total - 1;
+    const focusedElement = this.shadowRoot.activeElement;
     this._navigation.hidden = !hasConversation;
-    this._previousButton.hidden = !hasConversation || index === 0;
-    this._nextButton.hidden = !hasConversation || index === total - 1;
+    this._previousButton.hidden = hidePrevious;
+    this._nextButton.hidden = hideNext;
+
+    if (focusedElement === this._previousButton && hidePrevious && !hideNext) {
+      this._nextButton.focus();
+    } else if (focusedElement === this._nextButton && hideNext && !hidePrevious) {
+      this._previousButton.focus();
+    }
   }
 }
 

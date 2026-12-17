@@ -28,7 +28,7 @@ class RecordingControl extends HTMLElement {
           <input type="file" accept=".wav,audio/wav,audio/x-wav" />
           <span class="upload-label">Upload WAV</span>
         </label>
-        <span class="filename">No recording</span>
+        <span class="filename" role="status" aria-live="polite" aria-atomic="true">No recording</span>
         <audio controls preload="metadata" hidden></audio>
         <p class="preview-status" role="status" hidden></p>
         <button type="button" class="remove" hidden>Remove</button>

@@ -34,7 +34,7 @@ class PlaybackControls extends HTMLElement {
         </label>
         <label>Voice <select class="voice"></select></label>
         <slot name="actions"></slot>
-        <span class="progress"></span>
+        <span class="progress" aria-hidden="true"></span>
       </div>
     `;
     this._playButton = this.shadowRoot.querySelector('.play');

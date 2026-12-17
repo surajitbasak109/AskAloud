@@ -28,7 +28,7 @@ class VoiceoverHeader extends HTMLElement {
       <header>
         <div class="inner">
           <h1><a class="home-link" href="#/" aria-label="Voiceover Reader home"><voiceover-logo></voiceover-logo><span>Voiceover Reader</span></a></h1>
-          <div class="meta">
+          <div class="meta" aria-live="polite" aria-atomic="true">
             <span class="title"></span>
             <span class="author"></span>
           </div>

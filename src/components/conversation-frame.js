@@ -40,30 +40,32 @@ class ConversationFrame extends HTMLElement {
         .answer-card:hover { box-shadow: 7px 7px 0 rgba(38, 52, 75, .3); }
         .question-content, .answer-content { flex: 1; min-height: 0; overflow-y: auto; padding-right: .2rem; }
         .question-card > recording-control, .answer-card > recording-control { flex: none; padding-top: .55rem; margin-top: .4rem; border-top: 2px solid #26344b; }
-        .question-number, .answer-number { display: inline-flex; align-items: center; width: fit-content; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .65rem; padding: .25rem .55rem; border: 2px solid #26344b; border-radius: .55rem .55rem .55rem .15rem; box-shadow: 2px 2px 0 #26344b; }
+        .question-number, .answer-number { display: inline-flex; align-items: center; width: fit-content; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .65rem; padding: .25rem .55rem; border: 2px solid #26344b; border-radius: .55rem .55rem .55rem .15rem; box-shadow: 2px 2px 0 #26344b; }
         .question-number { color: #26344b; background: #a9d9ff; }
         .answer-number { color: #26344b; background: #ffd66e; border-radius: .55rem .55rem .15rem .55rem; }
         .question-text, .answer-text { font-size: 1rem; line-height: 1.625; }
         ${markdownStyles}
       </style>
       <div class="layout">
-        <div><div class="question-card">
-          <div class="question-content"><div class="question-number" aria-live="polite" aria-atomic="true">Question 1</div><div class="question-text"></div></div>
+        <div><section class="question-card" aria-labelledby="question-heading">
+          <div class="question-content"><h2 class="question-number" id="question-heading">Question 1</h2><div class="question-text"></div></div>
           <recording-control class="question-recording"></recording-control>
-        </div></div>
+        </section></div>
         <div class="answer-column">
-          <div class="answer-card">
-            <div class="answer-content"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
+          <section class="answer-card" aria-labelledby="answer-heading">
+            <div class="answer-content"><h2 class="answer-number" id="answer-heading">Answer 1</h2><div class="answer-text"></div></div>
             <recording-control class="answer-recording"></recording-control>
-          </div>
+          </section>
         </div>
       </div>
+      <div class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     `;
     this._questionNumber = this.shadowRoot.querySelector('.question-number');
     this._answerNumber = this.shadowRoot.querySelector('.answer-number');
     this._questionText = this.shadowRoot.querySelector('.question-text');
     this._answerText = this.shadowRoot.querySelector('.answer-text');
     this._answerCard = this.shadowRoot.querySelector('.answer-card');
+    this._frameAnnouncer = this.shadowRoot.querySelector('[role="status"]');
     this._questionRecording = this.shadowRoot.querySelector('.question-recording');
     this._answerRecording = this.shadowRoot.querySelector('.answer-recording');
     this._currentIndex = 0;
@@ -77,6 +79,7 @@ class ConversationFrame extends HTMLElement {
     this._recordings = recordings;
     this._questionNumber.textContent = `Question ${index + 1}`;
     this._answerNumber.textContent = `Answer ${index + 1}`;
+    this._frameAnnouncer.textContent = `Question ${index + 1} of ${total}`;
     this._questionText.innerHTML = questionHtml;
     this._answerText.innerHTML = answerHtml;
     this._answerCard.scrollTop = 0;

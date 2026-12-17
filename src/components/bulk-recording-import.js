@@ -45,12 +45,12 @@ class BulkRecordingImport extends HTMLElement {
       </style>
       <div class="toolbar">
         <button type="button" class="open" disabled>Import WAV set</button>
-        <input class="file-input" type="file" accept=".wav,audio/wav,audio/x-wav" multiple />
+        <input class="file-input" type="file" aria-label="Select a set of WAV recordings" accept=".wav,audio/wav,audio/x-wav" multiple />
       </div>
-      <dialog aria-labelledby="bulk-import-title">
+      <dialog aria-labelledby="bulk-import-title" aria-describedby="bulk-import-instructions">
         <div class="dialog-content">
           <h2 id="bulk-import-title">Review WAV file matches</h2>
-          <p class="instructions">Names like <code>question-001.wav</code> and <code>answer-001.wav</code> are matched automatically. Check each question number and role before importing. Choose “Skip” to leave a file out.</p>
+          <p class="instructions" id="bulk-import-instructions">Names like <code>question-001.wav</code> and <code>answer-001.wav</code> are matched automatically. Check each question number and role before importing. Choose “Skip” to leave a file out.</p>
           <p class="summary" role="status"></p>
           <div class="review-list"></div>
           <p class="issues" hidden></p>

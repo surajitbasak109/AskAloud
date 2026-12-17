@@ -99,18 +99,21 @@ class QuestionLibrary extends HTMLElement {
     openButton.type = 'button';
     openButton.className = 'open';
     openButton.textContent = 'Open';
+    openButton.setAttribute('aria-label', `Open ${document.title}`);
     openButton.addEventListener('click', () => {
       emitComponentEvent(this, 'open-document', { id: document.id });
     });
     exportButton.type = 'button';
     exportButton.className = 'export';
     exportButton.textContent = 'Export backup';
+    exportButton.setAttribute('aria-label', `Export backup for ${document.title}`);
     exportButton.addEventListener('click', () => {
       emitComponentEvent(this, 'export-document', { id: document.id });
     });
     deleteButton.type = 'button';
     deleteButton.className = 'delete';
     deleteButton.textContent = 'Delete';
+    deleteButton.setAttribute('aria-label', `Delete ${document.title}`);
     deleteButton.addEventListener('click', () => {
       emitComponentEvent(this, 'delete-document', { id: document.id });
     });

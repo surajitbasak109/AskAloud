@@ -24,12 +24,12 @@ class ConversationBackups extends HTMLElement {
       </style>
       <div class="toolbar">
         <button type="button" class="import">Import backup</button>
-        <input class="file" type="file" accept=".zip,.voiceover.zip,application/zip" hidden>
+        <input class="file" type="file" aria-label="Choose a Voiceover Reader backup ZIP" accept=".zip,.voiceover.zip,application/zip" hidden>
         <p class="message" role="status">Back up or restore a conversation with its WAV recordings.</p>
       </div>
       <section class="preview" hidden aria-live="polite">
         <h3>Review backup</h3>
-        <p class="summary"></p>
+        <p class="summary" role="status" aria-live="polite" aria-atomic="true"></p>
         <fieldset class="choices" hidden>
           <legend>This conversation already exists in this browser.</legend>
           <label><input type="radio" name="restore-mode" value="copy" checked> Keep both copies</label>

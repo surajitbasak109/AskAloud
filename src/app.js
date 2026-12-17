@@ -36,6 +36,11 @@ const footerEl = document.querySelector('voiceover-footer');
 const markdownUploadEl = document.querySelector('markdown-upload');
 const questionLibraryEl = document.querySelector('question-library');
 const backupControlsEl = questionLibraryEl.shadowRoot.querySelector('conversation-backups');
+const appAnnouncerEl = document.querySelector('#app-announcer');
+
+function announcePage(message) {
+  appAnnouncerEl.textContent = message;
+}
 
 // ---------- Example conversation ----------
 const SAMPLE_MD = `---
@@ -108,6 +113,7 @@ function loadDocument(metadata, questionsAndAnswers, savedDocument = null, saved
   readerEl.setPlaying(false);
   readerEl.setRecordingContext(activeDocumentId, conversation.length, recordings);
   showFrame(0);
+  announcePage(`Conversation opened. ${conversation.length} questions available.`);
 }
 
 function showWelcome() {
@@ -118,6 +124,7 @@ function showWelcome() {
   welcomeEl.hidden = false;
   questionLibraryEl.hidden = true;
   readerEl.hidden = true;
+  announcePage('Home page. Upload a Markdown conversation or load the example.');
 }
 
 async function showQuestionLibrary() {
@@ -129,6 +136,7 @@ async function showQuestionLibrary() {
   questionLibraryEl.hidden = false;
   readerEl.hidden = true;
   questionLibraryEl.setLoading();
+  announcePage('Questions page. Loading saved conversations.');
 
   try {
     const [documents, storageStatus] = await Promise.all([
@@ -138,6 +146,7 @@ async function showQuestionLibrary() {
     if (getCurrentRoute().name === 'questions') {
       questionLibraryEl.setDocuments(documents);
       questionLibraryEl.setStorageStatus(storageStatus);
+      announcePage(`Questions page. ${documents.length} saved ${documents.length === 1 ? 'conversation' : 'conversations'}.`);
     }
   } catch (error) {
     if (getCurrentRoute().name === 'questions') questionLibraryEl.setError(error.message);
