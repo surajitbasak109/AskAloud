@@ -36,6 +36,7 @@ You need Node.js and pnpm installed. The project declares its package manager ve
 
 ```sh
 pnpm install
+pnpm exec playwright install chromium
 pnpm dev
 ```
 
@@ -46,10 +47,17 @@ Create and preview a production build with:
 ```sh
 pnpm build
 pnpm test
+pnpm test:unit
+pnpm test:e2e
 pnpm preview
 ```
 
-The automated tests cover IndexedDB v1-to-v2 migration, WAV replacement and deletion, storage persistence status, backup validation and restore mapping, and mixed WAV/text-to-speech playback sequencing. They use a simulated IndexedDB and playback APIs; before a release, also check real audio playback and browser storage behavior in the browsers and devices you support.
+The test suite has two layers:
+
+- **Unit and storage tests** (`pnpm test:unit`) cover Markdown parsing and rendering, hash routes, keyboard navigation boundaries, IndexedDB migration and recording operations, backup validation and restore mapping, storage persistence status, and mixed WAV/text-to-speech playback sequencing. Browser APIs and IndexedDB are simulated for these tests.
+- **Feature tests** (`pnpm test:e2e`) run the app in Chromium and cover Markdown upload, question and answer display, button and arrow navigation boundaries, saved-conversation listing and reopening, WAV attach/remove, skip-link and route announcements, and backup export, restore, and deletion.
+
+`pnpm test` runs both layers. Playwright starts a temporary Vite server automatically. Install its Chromium browser once with `pnpm exec playwright install chromium`. For interactive browser test debugging, use `pnpm test:e2e:ui`. The browser tests verify app flows, but real speech synthesis and audio output still need a manual check on supported browsers and devices.
 
 The production files are written to `dist/`. Deploy the contents of that directory to a static host. The app uses hash routes, so the Questions and saved-reader routes work without server-side route rewrites.
 
@@ -123,7 +131,9 @@ src/
     voiceover-reader.js      Composes controls and conversation frame
     shared.js                Shared component reset styles and event helper
 vite.config.js               Vite root, static build settings, and Tailwind plugin
-tests/                       Storage migration, backup, and playback workflow checks
+tests/                       Unit and simulated storage workflow tests
+e2e/                         Real-browser feature workflow tests
+playwright.config.js         Chromium test runner and temporary Vite server setup
 ```
 
 Vite uses `public/` as its application root so its `index.html` is processed during development and build. `public/app.js` is a thin entry point; application modules belong in `src/`. Production assets are emitted under `dist/` with relative paths for static hosting.

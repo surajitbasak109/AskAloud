@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "node --test tests",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +25,7 @@
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@rolldown/binding-win32-x64-msvc": "^1.5.0",
     "@tailwindcss/vite": "^4.3.5",
     "fake-indexeddb": "^6.2.9",
