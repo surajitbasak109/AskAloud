@@ -39,18 +39,26 @@ class ConversationFrame extends HTMLElement {
         .question-text, .answer-text { font-size: 1rem; line-height: 1.625; }
         ${markdownStyles}
         .navigation { display: flex; gap: .75rem; margin-top: .75rem; }
-        .navigation button { flex: 1; background: #4f46e5; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .75rem; border: 0; }
+        .navigation button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: #4f46e5; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .75rem; border: 0; }
+        .navigation button[hidden] { display: none; }
         .navigation button:hover { background: #4338ca; }
-        .navigation .previous { background: #2563eb; color: #fff; }
-        .navigation .previous:hover { background: #1d4ed8; }
+        .navigation .previous { background: #f97316; color: #fff; }
+        .navigation .previous:hover { background: #ea580c; }
+        .navigation svg { width: 1rem; height: 1rem; flex: none; }
       </style>
       <div class="layout">
         <div><div class="question-card"><div class="question-number">Question 1</div><div class="question-text"></div></div></div>
         <div class="answer-column">
           <div class="answer-card"><div class="answer-number">Answer 1</div><div class="answer-text"></div></div>
           <nav class="navigation" aria-label="Question navigation">
-            <button type="button" class="previous">Previous Question</button>
-            <button type="button" class="next">Next Question</button>
+            <button type="button" class="previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              <span>Previous Question</span>
+            </button>
+            <button type="button" class="next">
+              <span>Next Question</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
           </nav>
         </div>
       </div>
