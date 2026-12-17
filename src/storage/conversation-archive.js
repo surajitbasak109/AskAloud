@@ -46,7 +46,8 @@ export async function readConversationArchive(file) {
 
   let zip;
   try {
-    zip = await JSZip.loadAsync(file);
+    const archiveData = typeof file.arrayBuffer === 'function' ? await file.arrayBuffer() : file;
+    zip = await JSZip.loadAsync(archiveData);
   } catch {
     throw new Error('This file is not a valid Voiceover Reader backup ZIP.');
   }
@@ -65,6 +66,9 @@ export async function readConversationArchive(file) {
 
   const recordings = await Promise.all(manifest.recordings.map(async (item) => {
     const blob = await zip.file(item.path).async('blob');
+    if (!await isWaveFile(blob)) {
+      throw new Error(`The recording “${item.fileName}” is not a valid WAV file.`);
+    }
     return {
       questionIndex: item.questionIndex,
       role: item.role,
@@ -85,6 +89,13 @@ export async function readConversationArchive(file) {
   };
 
   return { document, recordings };
+}
+
+async function isWaveFile(blob) {
+  if (blob.size < 12) return false;
+  const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  const signature = String.fromCharCode(...bytes);
+  return signature.startsWith('RIFF') && signature.slice(8, 12) === 'WAVE';
 }
 
 function parseJson(value) {
@@ -108,6 +119,9 @@ function validateManifest(manifest, zip) {
   }
   if (!Array.isArray(manifest.recordings) || manifest.recordings.length > document.questionCount * 2) {
     throw new Error('The backup recording list is invalid.');
+  }
+  if (manifest.recordings.some((recording) => !recording || typeof recording !== 'object')) {
+    throw new Error('The backup contains an invalid WAV recording entry.');
   }
 
   const expectedFiles = new Set([MANIFEST_PATH, MARKDOWN_PATH]);

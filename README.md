@@ -2,9 +2,19 @@
 
 Voiceover Reader is a browser app for reading Markdown question-and-answer conversations on screen or aloud. Upload a Markdown file, browse saved conversations later, and use the browser's speech voices and playback controls to listen.
 
-The app runs in the browser. Uploaded documents are stored in that browser's IndexedDB database; they are not sent to a server or synced to another device.
+The app runs in the browser. Uploaded documents and WAV recordings are stored in that browser's IndexedDB database; they are not sent to a server or synced to another device. Browser storage can be cleared or evicted, so IndexedDB is a working library rather than a backup.
 
 Saved conversations can also have an optional WAV recording attached to each question and answer. Recordings can be previewed, replaced, or removed independently. A bulk importer can match names like `question-001.wav` and `answer-001.wav`, then lets users review and correct the mapping. During playback, the app uses a saved recording when available and falls back to browser text-to-speech for parts without recordings.
+
+## WAV recordings and backups
+
+Each question and answer can have a separate `.wav` recording. In the reader, use **Upload question WAV** or **Upload answer WAV** to attach one, then preview, replace, or remove it. The playback controls use recordings where available and browser text-to-speech for the remaining parts. The browser needs to support the WAV's encoding; if playback fails, export it again from Audacity as WAV (Microsoft) signed 16-bit PCM and try again. Browser support can still vary by device.
+
+To import a set, select WAV files named `question-001.wav`, `answer-001.wav`, and so on. The number is the one-based question number. The review step lets you correct each role and question number or skip a file. Duplicate matches are flagged instead of being silently assigned.
+
+The Questions page offers **Export backup** for each saved conversation. The ZIP contains the original Markdown, WAV files, and a manifest that maps each recording to its question and role. Use **Import backup** to review and restore it. If the same document ID already exists, choose whether to keep both copies or replace the saved copy. Restore validates the archive before saving and writes the document and recordings together.
+
+Backups are generated in the browser and need no hosted storage service. Save exported ZIPs somewhere you control, such as your device or personal cloud drive. IndexedDB remains local to the current browser profile and site origin, may be cleared by the browser, and does not sync across devices. The app displays an approximate storage estimate when the browser provides one, and may request persistent storage; the browser can deny that request. WAV audio is uncompressed and can use substantial space (about 5.3 MB per minute for 44.1 kHz, 16-bit mono).
 
 ## A few stories about using the app
 
@@ -35,8 +45,11 @@ Create and preview a production build with:
 
 ```sh
 pnpm build
+pnpm test
 pnpm preview
 ```
+
+The automated tests cover IndexedDB v1-to-v2 migration, WAV replacement and deletion, storage persistence status, backup validation and restore mapping, and mixed WAV/text-to-speech playback sequencing. They use a simulated IndexedDB and playback APIs; before a release, also check real audio playback and browser storage behavior in the browsers and devices you support.
 
 The production files are written to `dist/`. Deploy the contents of that directory to a static host. The app uses hash routes, so the Questions and saved-reader routes work without server-side route rewrites.
 
@@ -92,11 +105,13 @@ src/
   markdown.js                Markdown parsing, rendering, and code highlighting
   router.js                  Hash route reading and navigation
   playback/playback-controller.js  Coordinates WAV playback and browser speech
-  storage/document-store.js  IndexedDB create, list, read, and delete operations
+  storage/document-store.js  IndexedDB document and recording operations
+  storage/conversation-archive.js  Backup ZIP creation, validation, and download
   components/
     index.js                 Registers the custom elements used by the app
     markdown-upload.js       File picker UI; emits the selected File
-    question-library.js      Saved-question listing UI; emits open/delete events
+    question-library.js      Saved-question listing UI; emits open/delete/export events
+    conversation-backups.js  Backup import and restore UI
     recording-control.js     WAV upload, preview, replace, and remove UI
     bulk-recording-import.js Multi-file matching and mapping review UI
     voiceover-header.js      App header, metadata, Questions link slot, sample action
@@ -106,6 +121,7 @@ src/
     voiceover-reader.js      Composes controls and conversation frame
     shared.js                Shared component reset styles and event helper
 vite.config.js               Vite root, static build settings, and Tailwind plugin
+tests/                       Storage migration, backup, and playback workflow checks
 ```
 
 Vite uses `public/` as its application root so its `index.html` is processed during development and build. `public/app.js` is a thin entry point; application modules belong in `src/`. Production assets are emitted under `dist/` with relative paths for static hosting.

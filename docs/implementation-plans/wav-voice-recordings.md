@@ -110,6 +110,8 @@ Uncompressed WAV files can use substantial space. As a rough reference, one minu
 
 **Feature:** Make the mixed audio and speech workflow dependable and understandable.
 
+**Progress:** Automated storage migration, WAV replacement/deletion, persistence-status, backup validation/restore, and mixed-playback sequence checks are in place. README guidance has been updated. Real-browser storage behavior, audio playback on supported devices, and Audacity-generated WAV compatibility still need a manual release pass.
+
 ### Tasks
 
 - Test schema upgrades with existing saved documents.
